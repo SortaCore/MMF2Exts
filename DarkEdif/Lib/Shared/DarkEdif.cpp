@@ -4033,7 +4033,7 @@ BOOL DarkEdif::DLL::DLL_EditProp(mv* mV, EDITDATA*& edPtr, unsigned int PropID)
 		// by checking data size against numImages stored in first short; if there's more data,
 		// it's image titles.
 		// Note moving frames was CF2.5, not in MMF2 SDK headers.
-		//if (jsonProp["AllowRename"sv]) 
+		//if (jsonProp["AllowRename"sv])
 		//	opts |= PictureEditOptions::CanRenameFrames | PictureEditOptions::CannotMoveFrames;
 
 		// Don't allow moving objects if image titles are set
@@ -5720,15 +5720,17 @@ std::tstring DarkEdif::MakePathUnembeddedIfNeeded(const Extension * ext, const s
 	if (filePath.empty())
 		return _T(">File path was blank"s);
 #if _WIN32
-	std::tstring truePath(MAX_PATH + 1, _T(' '));
-#ifdef _UNICODE
-	if (Edif::SDK->mV->mvGetFileW(std::tstring(filePath).c_str(), truePath.data(), 0) == FALSE)
-#else
-	if (Edif::SDK->mV->mvGetFileA(std::tstring(filePath).c_str(), truePath.data(), 0) == FALSE)
-#endif
+	// mvGetFile input path is compared to CBinaryFile::m_path[MAX_PATH] - see cncr.h
+	// This may be patched in later Fusion runtimes than 296.9 to use "\\?\".
+	if (filePath.size() >= MAX_PATH)
+		return _T(">Input file path was too long"s);
+
+	// mvGetFile documented output is MAX_PATH, it saves into Windows temp folder,
+	// which should be short enough.
+	std::tstring truePath(MAX_PATH, _T('\0'));
+	if (Edif::SDK->mV->mvGetFile(std::tstring(filePath).c_str(), truePath.data(), 0) == FALSE)
 		return _T(">mvGetFile returned false"s);
-	else // trim extra space
-		truePath.resize(_tcslen(truePath.c_str()));
+	truePath.resize(_tcslen(truePath.c_str()));
 #elif defined(__ANDROID__)
 	// Call `String darkedif_jni_makePathUnembeddedIfNeeded(String)` Java function
 	static jmethodID getEventIDMethod;

@@ -633,10 +633,12 @@ bool DarkEdif::Surface::InternalImageSave(void* userPtr,
 	}
 
 	TCHAR szTempFileName[MAX_PATH + 2], lpTempPathBuffer[MAX_PATH + 2];
-	if (GetTempPath(MAX_PATH + 1, lpTempPathBuffer) == 0) {
+	const DWORD tempPathLength = GetTempPath((DWORD)std::size(lpTempPathBuffer), lpTempPathBuffer);
+	if (tempPathLength == 0 || tempPathLength >= std::size(lpTempPathBuffer)) {
 		return LOGE(_T("%sFailed to save image to %s; non-standard image filter necessitated a temp "
 			"file which could not be created (path lookup error %u).\n"),
-			debugID, WrittenToDesc(userPtr).c_str(), GetLastError()), false;
+			debugID, WrittenToDesc(userPtr).c_str(),
+			!tempPathLength ? GetLastError() : ERROR_INSUFFICIENT_BUFFER), false;
 	}
 	HANDLE fake;
 	while (true)

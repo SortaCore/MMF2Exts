@@ -365,7 +365,7 @@ namespace Edif
 
 	extern bool ExternalJSON;
 #ifdef _WIN32
-	void GetSiblingPath (TCHAR * Buffer, const TCHAR * Extension);
+	std::tstring GetSiblingPath (_In_z_ const TCHAR * Extension);
 #endif
 
 	const int DependencyNotFound	 = 0;

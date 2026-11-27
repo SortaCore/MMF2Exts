@@ -1966,14 +1966,13 @@ endFunc:
 int Edif::GetDependency (char *& Buffer, size_t &Size, const TCHAR * FileExtension, int Resource)
 {
 #ifdef _WIN32
-	TCHAR Filename [MAX_PATH];
-	GetSiblingPath (Filename, FileExtension);
+	const std::tstring Filename = GetSiblingPath(FileExtension);
 
 	Buffer = nullptr;
-	if (*Filename)
+	if (!Filename.empty())
 	{
 		FILE * File = nullptr;
-		int error = _tfopen_s(&File, Filename, _T("rb"));
+		int error = _tfopen_s(&File, Filename.c_str(), _T("rb"));
 
 		if (!File)
 			return DependencyNotFound;
@@ -2063,73 +2062,37 @@ int Edif::GetDependency (char *& Buffer, size_t &Size, const TCHAR * FileExtensi
 }
 
 #ifdef _WIN32
-static void GetSiblingPath (TCHAR * Buffer, const TCHAR * FileExtension)
+static std::tstring GetSiblingPath (_In_z_ const TCHAR * FileExtension)
 {
-	TCHAR temp [MAX_PATH];
+	const std::tstring filename = std::tstring(_T(PROJECT_TARGET_NAME ".")) + FileExtension;
+	std::tstring folder(DarkEdif::GetMFXRelativeFolder(DarkEdif::GetFusionFolderType::MFXLocation));
 
-	GetModuleFileName (hInstLib, temp, sizeof(temp)/sizeof(TCHAR));
-
-	TCHAR * Filename = temp + _tcslen(temp) - 1;
-
-	while(*Filename != '.')
-		-- Filename;
-
-	_tcscpy(++ Filename, FileExtension);
-
-	Filename = Filename + _tcslen(Filename) - 1;
-
-	while(*Filename != '\\' && *Filename != '/')
-		-- Filename;
-
-	++ Filename;
-
-	// Is the file in the directory of the MFX? (if so, use this pathname)
-	TCHAR FullFilename [MAX_PATH];
-	_tcscpy(FullFilename, temp);
-	if (!DarkEdif::FileExists(FullFilename))
+	// Search beside the MFX first, then beside the executable and in Data/Runtime.
+	for (int location = 0; location < 3; ++location)
 	{
-		// No => editor
-		TCHAR ExecutablePath [MAX_PATH];
-		GetModuleFileName (GetModuleHandle (0), ExecutablePath, sizeof(ExecutablePath)/sizeof(TCHAR));
+		if (location == 1)
+			folder = DarkEdif::GetRunningApplicationPath(static_cast<DarkEdif::GetRunningApplicationPathType>(
+				DarkEdif::AppFolderOnly | DarkEdif::GetSTDRTNotApp));
+		else if (location == 2)
+			folder += _T("\\Data\\Runtime");
 
-		{	TCHAR * Iterator = ExecutablePath + _tcslen(ExecutablePath) - 1;
-
-			while(*Iterator != '\\' && *Iterator != '/')
-				-- Iterator;
-
-			*Iterator = 0;
-		}
-
-		// Same path as the executable?
-		_stprintf_s(FullFilename, sizeof(ExecutablePath)/sizeof(TCHAR), _T("%s/%s"), ExecutablePath, Filename);
-		if (!DarkEdif::FileExists(FullFilename))
-		{
-			// No => try Data/Runtime
-			_stprintf_s(FullFilename, sizeof(ExecutablePath)/sizeof(TCHAR), _T("%s/Data/Runtime/%s"), ExecutablePath, Filename);
-			if (!DarkEdif::FileExists(FullFilename))
-			{
-				*Buffer = 0;
-				return;
-			}
-		}
+		std::tstring siblingPath = folder;
+		if (siblingPath.back() != _T('\\'))
+			siblingPath += _T('\\');
+		siblingPath += filename;
+		if (DarkEdif::FileExists(siblingPath))
+			return siblingPath;
 	}
-
-	_tcscpy(Buffer, FullFilename);
+	return {};
 }
 
-void Edif::GetSiblingPath (TCHAR * Buffer, const TCHAR * FileExtension)
+std::tstring Edif::GetSiblingPath (_In_z_ const TCHAR * FileExtension)
 {
-	*Buffer = 0;
-
-	TCHAR Extension[32];
-	if (_stprintf_s(Extension, std::size(Extension), _T("%s.%s"), LanguageCode, FileExtension) <= 0)
-		return DarkEdif::MsgBox::Error(_T("GetSiblingPath fail"), _T("Invalid file extension %s"), FileExtension);
-	::GetSiblingPath (Buffer, Extension);
-
-	if (*Buffer)
-		return;
-
-	::GetSiblingPath (Buffer, FileExtension);
+	const std::tstring extension = std::tstring(LanguageCode) + _T('.') + FileExtension;
+	std::tstring path = ::GetSiblingPath(extension.c_str());
+	if (path.empty())
+		path = ::GetSiblingPath(FileExtension);
+	return path;
 }
 
 #endif
