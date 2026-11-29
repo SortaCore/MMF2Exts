@@ -312,7 +312,7 @@ namespace DarkEdif {
 			// Win 11 is major ver 10, like Win10, but starts at build number 22000+
 			Win11 = 0x0A0055F0
 		};
-		
+
 		// OS version; compare with WinOSVersion enum, use NTDDI_XX defines
 		// or use OSVER(OSVersion), SPVER() for service pack, SUBVER() for sub-version like 22H2.
 		// https://learn.microsoft.com/en-gb/windows/win32/winprog/using-the-windows-headers?#:~:text=describe%20other%20macros

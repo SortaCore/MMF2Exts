@@ -232,7 +232,7 @@ void lw_server_hole_punch (lw_server ctx, lw_addr addr, lw_ui16 local_port)
 		s.ss_family = params->addr.ss_family;
 		// Port is at same offset in both sockaddr_in and sockaddr_in6
 		((struct sockaddr_in6*)&s)->sin6_port = htons((lw_ui16)params->local_port);
-		
+
 		if (bind(*curSocket, (struct sockaddr*)&s,
 			(int)(s.ss_family == AF_INET ? sizeof(struct sockaddr_in) : sizeof(struct sockaddr_in6))) == -1)
 		{
@@ -296,7 +296,7 @@ void lw_server_hole_punch (lw_server ctx, lw_addr addr, lw_ui16 local_port)
 			lw_error_delete(error);
 			return;
 		}
-		
+
 		if (!issue_accept(params->server, overlapped))
 		{
 			lw_error error = lw_error_new();

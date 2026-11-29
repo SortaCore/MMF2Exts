@@ -89,7 +89,7 @@ static void read_ready (void * ptr)
 		}
 
 		struct cmsghdr* hdr = (struct cmsghdr*)cmsg;
-		
+
 		// IP4 pkt info given for IP6 incoming address, or vice versa; skip to next
 		if ((from.ss_family == AF_INET6) != (hdr->cmsg_level == IPPROTO_IPV6))
 		{

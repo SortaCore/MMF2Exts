@@ -837,7 +837,7 @@ bool DarkEdif::Surface::SaveImageToFilePath(const std::tstring& file, ImageFileF
 				surf->GetPitch(), (LPLOGPALETTE)surf->GetPalette(),
 				(LPBYTE)*buffAlphaHolder, surf->GetAlphaPitch());
 		}
-		else 
+		else
 		{
 			auto buffHolder = (fake ? &*fake : this)->GetPixelBytes();
 			ifErr = pFilter->Save((UShortTCHAR*)file.c_str(),
@@ -1003,7 +1003,7 @@ DarkEdif::Surface::Surface(RunHeader * rhPtr, cSurface* surf, bool isFrameSurfac
 		// We are runtime-loading this DLL, but we also directly link to it in each ext, so we should have it
 		if (!mmfs2)
 			LOGF(_T("Didn't have mmfs2.dll"));
-		
+
 		cSurf_blitEx = reinterpret_cast<BlitExFn>(GetProcAddress(mmfs2, MAKEINTRESOURCEA(849)));
 		if (!cSurf_blitEx)
 			DarkEdif::MsgBox::Info(_T("!!"), _T("Didn't find a function"));

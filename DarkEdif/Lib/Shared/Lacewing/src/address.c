@@ -167,7 +167,7 @@ void lwp_addr_set_sockaddr (lw_addr ctx, struct sockaddr * sockaddr)
 			ctx->info->ai_addrlen = sizeof (struct sockaddr_in6);
 			memcpy (ctx->info->ai_addr, sockaddr, sizeof (struct sockaddr_in6));
 			break;
-			
+
 		default:
 			assert(lw_false);
 	};

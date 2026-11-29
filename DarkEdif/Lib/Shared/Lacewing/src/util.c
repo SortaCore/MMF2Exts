@@ -967,7 +967,7 @@ lw_ui32 lwp_get_ifidx(struct sockaddr_storage* ss)
 			lwp_addr_set_sockaddr(curAddr, ifa->ifa_addr);
 			lwp_addr_set_sockaddr(curAddr, ifa->ifa_netmask);
 		}
-		
+
 		lwp_trace("Difference in addresses: \"%s\" does not match \"%s\". Netmask: \"%s\".",
 			lw_addr_tostring(curAddr, lw_addr_tostring_flag_remove_port),
 			lw_addr_tostring(passedAddr, lw_addr_tostring_flag_remove_port),
@@ -1104,7 +1104,7 @@ lw_error lwp_send_icmp_unreachable(lwp_socket icmp, int proto, lw_addr local, lw
 		uint16_t icmp_chk;
 		uint32_t icmp_unused;
 	} icmpv6;
-	
+
 	typedef struct _iphdrv4
 	  {
 		// IP version (4) + IP header length in 4-byte counts (min 5, i.e. 20 bytes)
@@ -1135,15 +1135,15 @@ lw_error lwp_send_icmp_unreachable(lwp_socket icmp, int proto, lw_addr local, lw
 		 uint8_t version : 4;
 		uint8_t priority : 8;
 		uint32_t flow : 20;
-		
+
 		uint16_t payload_len;
 		uint8_t nexthdr;
 		uint8_t hop_limit;
-		
+
 		struct in6_addr saddr;
 		struct in6_addr daddr;
 	} iphdrv6;
-	
+
 	typedef struct _fakeiphdr6
 	{
 		// Source address (IPv6 16 byte)

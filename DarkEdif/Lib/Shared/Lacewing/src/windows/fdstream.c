@@ -302,7 +302,7 @@ void lw_fdstream_set_fd (lw_fdstream ctx, HANDLE fd,
 		// TODO: The client is unstable at that point, and will not properly disconnect from original connection
 		// nor acknowledge the server on the new connection, resulting in ping disconnect.
 		// Thankfully, after a ping disconnect, it should be back to functional again.
-		// 
+		//
 		// Phi note 16th Dec 2025: This situation may have been fixed by adding the lw_stream_close call in first_time_write_ready
 		// connect error handling; at same time I also made disconnects immediate during the mid-connecting stage in relayclient::disconnect,
 		// and added a closing flag check there, which also makes a race less likely

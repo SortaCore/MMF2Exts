@@ -77,7 +77,7 @@ FILES_DELETED=$(git log $NO_MERGES_FLAG --find-renames --since="$FROM_ABS" --unt
   | awk '$1=="D"{deleted++} END{print deleted+0}')
 
 # Calculate number of months (inclusive)
-MONTHS=$(( 
+MONTHS=$((
   ($(date -d "$TO_ABS" +%Y) - $(date -d "$FROM_ABS" +%Y)) * 12 +
   $(date -d "$TO_ABS" +%m) - $(date -d "$FROM_ABS" +%m) + 1
 ))

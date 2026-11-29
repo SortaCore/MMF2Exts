@@ -494,7 +494,7 @@ namespace lacewing
 	}
 
 	void relayclient::disconnect()
-	{ 
+	{
 		relayclientinternal &internal = *((relayclientinternal *)internaltag);
 
 		lacewing::writelock wl = this->lock.createWriteLock();

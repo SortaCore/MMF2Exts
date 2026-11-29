@@ -159,7 +159,7 @@ int Extension::RecvMsg_SignedByte(int index)
 		return CreateError("Could not read signed byte from received binary, not a received message event."), 0;
 	if (index < 0)
 		return CreateError("Could not read signed byte from received binary, index %i is less than 0.", index), 0;
-	
+
 	const auto& msg = threadData->GetRecvMsg();
 	if (msg.content.size() - index < sizeof(char))
 		return CreateError("Could not read signed byte from received binary at position %i, amount of message remaining is smaller than variable to be read.", index), 0;

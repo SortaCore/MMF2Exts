@@ -22,7 +22,7 @@
 				[ 8, "Bulk-copy alt values to different index"],
 				[ 9, "Bulk-copy alt strings to different index"]
 			]
-			
+
 			/*,
 			[   "Active",
 				[ 0, "Insert placeholders into animation" ],
@@ -101,7 +101,7 @@
 				[ 15, "Get list of alt strings by object name" ],
 				[ 16, "Get list of internal flag states by object name" ],
 				"Separator",
-				[ 17, "Get list of alt vals by fixed value", true ], 
+				[ 17, "Get list of alt vals by fixed value", true ],
 				[ 18, "Get list of alt strings by fixed value", true ],
 				[ 19, "Get list of internal flag states by fixed value", true ]
 			],

@@ -33,7 +33,7 @@
     scripts.push("js/runtime/libs/encoding.min.js");
     scripts.push("js/runtime/libs/zlib.min.js");
     scripts.push("js/runtime/libs/grapheme-splitter.min.js");
-	
+
     //debug only libs
 
     //core stuff
@@ -77,21 +77,21 @@
     scripts.push("js/runtime/renderers/webgl/CWebGLRendererTextContainer.js");
     scripts.push("js/runtime/renderers/webgl/CWebGLRendererImageContainer.js");
 
-    //shaders  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderBasic.frag");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderBasic.vert");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderFilled.frag");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderFilled.vert");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradient.frag");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradient.vert");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradientEllipse.frag");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradientEllipse.vert");  
+    //shaders
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderBasic.frag");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderBasic.vert");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderFilled.frag");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderFilled.vert");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradient.frag");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradient.vert");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradientEllipse.frag");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderGradientEllipse.vert");
     //+scripts.push("js/runtime/renderers/webgl/shaders/shaderPattern.frag");
     //+scripts.push("js/runtime/renderers/webgl/shaders/shaderPattern.vert");
     //+scripts.push("js/runtime/renderers/webgl/shaders/shaderTextured.frag");
     //+scripts.push("js/runtime/renderers/webgl/shaders/shaderTextured.vert");
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderTexturedEllipse.frag");  
-    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderTexturedEllipse.vert");  
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderTexturedEllipse.frag");
+    //+scripts.push("js/runtime/renderers/webgl/shaders/shaderTexturedEllipse.vert");
 
     //application
     scripts.push("js/runtime/application/CRunApp.js");

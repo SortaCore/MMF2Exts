@@ -89,7 +89,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 		}
 		// Skip data between eHeader and Props. Note edPtrFile points right after eHeader.
 		edPtrFile.skipBytes(ext.ho.privateData - 20);
-		
+
 		// Read DarkEdif SDK header:
 		// header version uint32, hash uint32, hashtypes uint32, numprops uint16, pad uint16, sizeBytes uint32
 		// if prop set v2, then uint64 editor checkbox ptr
@@ -109,7 +109,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 		const header = new Uint8Array(edPtrFile.readBuffer(4 + 4 + 2 + 2 + 4 + (propVer > 1 ? 8 : 0)));
 		const headerDV = new DataView(header.buffer);
 		this.numProps = headerDV.getUint16(4 + 4, true); // Skip past hash and hashTypes
-		
+
 		// sizeBytes includes the whole EDITDATA
 		this.sizeBytes = headerDV.getUint32(4 + 4 + 2 + 2, true); // skip past hash, hashTypes, numProps, pad
 
@@ -121,7 +121,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			// Skip verStr and the rest of DarkEdif Props header we already read
 			(4 + header.byteLength)
 		);
-		
+
 		// After the header, the data starts with checkbox list, one bit per checkbox,
 		// including non-checkbox properties, so read numProps / 8 bytes for that.
 		this.chkboxes = editData.slice(0, Math.ceil(this.numProps / 8));
@@ -132,7 +132,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 		};
 		const RuntimePropSet = function(data) {
 			const rsDV = new DataView(data.propData.buffer);
-			const rs = /* RuntimePropSet */ { 
+			const rs = /* RuntimePropSet */ {
 				// Always 'S', compared with 'L' for non-set list.
 				setIndicator: String.fromCharCode(rsDV.getUint8(0)),
 				// Number of repeats of this set, 1 is minimum and means one of this set
@@ -194,7 +194,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 							if (rs.getIndexSelected() > 0) {
 								for (let j = 0; ;) {
 									data = that.props[++i];
-									
+
 									// Skip until end of this entry, then move to next prop
 									if (data.propJSONIndex == rs.lastSetJSONPropIndex) {
 										if (++j == rs.getIndexSelected()) {
@@ -214,7 +214,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 							rs = rsContainer = null;
 						}
 					}
-					
+
 					data = that.props[++i];
 				}
 				return data.index;
@@ -304,7 +304,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			if (prop.propTypeID != 23) { // PROPTYPE_IMAGELIST
 				throw "Property " + prop.propName + " is not an image list.";
 			}
-			
+
 			if ((~~imgID != imgID) || imgID < 0) {
 				throw "Image index " + imgID + " is invalid.";
 			}
@@ -312,7 +312,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			if (imgID >= dv.getUint16(0, true)) {
 				return -1;
 			}
-			
+
 			return dv.getUint16(2 * (1 + idx), true)
 		};
 		this['GetPropertyNumImages'] = function(chkIDOrName, imgID) {
@@ -324,7 +324,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			if (prop.propTypeID != 23) { // PROPTYPE_IMAGELIST
 				throw "Property " + prop.propName + " is not an image list.";
 			}
-			
+
 			return new DataView(prop.propData.buffer).getUint16(0, true);
 		};
 		this['GetSizeProperty'] = function(chkIDOrName) {
@@ -336,7 +336,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			if (prop.propTypeID != 8) { // PROPTYPE_SIZE
 				throw "Property " + prop.propName + " is not an size property.";
 			}
-			
+
 			const dv = new DataView(prop.propData.buffer);
 			return { width: dv.getInt32(0, true), height: dv.getInt32(4, true) };
 		};
@@ -346,7 +346,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			this.numSkippedSetsBefore = numSkippedSetsBefore;
 			this.props = that.props;
 			this.runSetEntry = runSetEntry;
-			
+
 			this.runPropSet = new RuntimePropSet(runSetEntry);
 			this.runPropSet.setIndexSelected(0);
 			this.firstIt = true;
@@ -435,7 +435,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 		this.canvas.height = height;
 		this.mosaic = 0;
 		this.xSpot = this.ySpot = 0;
-		
+
 		let surf = this;
 		this.faux = { img: surf.canvas, mosaic: 0, xSpot: 0, ySpot: 0 };
 		this['FillImageWith'] = function(sf) {
@@ -471,7 +471,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 				this.faux.xSpot = this.ext.ho.hoImgXSpot;
 				this.faux.ySpot = this.ext.ho.hoImgYSpot;
 			}
-			
+
 			surf.context.save();
 			renderer._context.save();
 			renderer.renderImage(this.faux, x, y, angle, scaleX, scaleY, inkEffect, inkEffectParam);
@@ -479,7 +479,7 @@ window['darkEdif'] = (window['darkEdif'] && window['darkEdif'].sdkVersion >= 20)
 			surf.context.restore();
 		};
 		this.img = surf.canvas;
-		
+
 		return this;
 	};
 	this['SurfaceFill'] = {

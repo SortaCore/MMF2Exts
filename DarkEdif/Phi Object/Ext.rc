@@ -78,7 +78,7 @@ END
 
 // All new extensions should use this! Don't set it to 0!
 // Pre-existing extensions that are already in MFAs (i.e. pre 8th Nov 2019) should use 0!
-// 
+//
 // Some backstory:
 // KPX_MAGICNUMBER is normally 200. The magic number in the KPX_MAGICNUMBER resource
 // is stored in the MFA, normally as below: 0x2516, 0x5908.

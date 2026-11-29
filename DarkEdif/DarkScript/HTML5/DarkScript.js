@@ -31,10 +31,10 @@ don't forget to do that DarkScript fixes of global ID and notification, and chec
 class DarkEdif {
 	constructor() {
 	// window variable is converted into __scope for some reason, so globalThis it is.
-	/** @type object */ 
+	/** @type object */
 	this.data = {};
 	/** @param {string} key
-	 * @returns object | null */ 
+	 * @returns object | null */
 	this.getGlobalData = function (key) {
 		key = key.toLowerCase();
 		if (key in this.data) {
@@ -44,7 +44,7 @@ class DarkEdif {
 	};
 	/** @param {string} key
 	 *  @param {object | null} value
-	 * @returns void */ 
+	 * @returns void */
 	this.setGlobalData = function (key, value) {
 		key = key.toLowerCase();
 		this.data[key] = value;
@@ -96,7 +96,7 @@ class DarkEdif {
 	else {
 		this.finalizer = { register: function (desc) { } };
 	}
-	
+
 	this['Properties'] = function (ext, edPtrFile, extVersion) {
 		// DarkEdif SDK stores offset of DarkEdif props away from start of EDITDATA inside private data.
 		// eHeader is 20 bytes, so this should be 20+ bytes.
@@ -284,7 +284,7 @@ class DarkEdif {
 				if (this.curHo) {
 					const ecMatch2 = this.oil.get_EventCount() == this.rhPtr.GetRH2EventCount();
 					nextOi = this.select == darkEdif['Selection']['All'] ? this.curHo.get_NumNext() : this.curHo.get_NextSelected();
-		
+
 					// If implicit selection and no condition-selection, select first OI in general
 					if ((!ecMatch2 || (nextOi & 0xF000) != 0) && this.select == darkEdif['Selection']['Implicit']) {
 						nextOi = this.curHo.get_NumNext();
@@ -295,15 +295,15 @@ class DarkEdif {
 					if (this.qualOiList.length > this.qualOiListAt) {
 						this.curOiList = this.qualOiList[this.qualOiListAt++];
 						this.oil = this.rhPtr.GetOIListByIndex(this.curOiList);
-		
+
 						const ecMatch = this.oil.get_EventCount() == this.rhPtr.GetRH2EventCount();
 						nextOi = this.select == darkEdif['Selection']['All'] ? this.oil.get_Object() : this.oil.get_ListSelected();
-		
+
 						// If implicit selection and no condition-selection, select first OI in general
 						if ((!ecMatch || (nextOi & 0xF000) != 0) && this.select == darkEdif['Selection']['Implicit']) {
 							nextOi = this.oil.get_Object();
 						}
-		
+
 						// Skip to next frame: it'll either fall through to end of list, or grab next in qualifier
 						if ((nextOi & 0xF000) != 0) {
 							continue;
@@ -381,11 +381,11 @@ class DarkEdif {
 			this.GetNext();
 			return { value: this.oil, done: this.oil == null};
 		};
-		
+
 		this[Symbol.iterator] = function() {
 			return this;
 		}
-		
+
 		if (this.curOiList == -1) {
 			return;
 		}
@@ -403,7 +403,7 @@ class DarkEdif {
 		this.GetNext();
 		this.skipNextTick = true;
 	}
-	
+
 	this.AllObjectIterator = this['AllObjectIterator'] = /** @constructor */ function (rhPtr) {
 		this.rhPtr = rhPtr;
 		this.numObjectsInFrame = this.rhPtr.get_NObjects();
@@ -443,12 +443,12 @@ class DarkEdif {
 			}
 			return { value: this.curRo, done: this.curRo == null };
 		}
-		
+
 		this[Symbol.iterator] = function() {
 			return this;
 		}
 	};
-	
+
 	this.AllOIListIterator = this['AllOIListIterator'] = /** @constructor */ function (rhPtr) {
 		this.rhPtr = rhPtr;
 		this.numOI = rhPtr.GetNumberOi();
@@ -481,10 +481,10 @@ class DarkEdif {
 	this.EdifRuntime = function(ext) { return new EdifRuntime(ext); }
 }
 };
-class EdifRuntime { 
+class EdifRuntime {
 	/**
-	 * 
-	 * @param {CRunExtension} ext 
+	 *
+	 * @param {CRunExtension} ext
 	 */
 	constructor(ext) {
 		this.hoPtr = ext.ho;
@@ -527,12 +527,12 @@ class EdifRuntime {
 		// But it will mangle it for any exts that are reading the rhEventGroup after,
 		// e.g. to log event line number.
 		const evg = this.rhPtr.rhEvtProg.rhEventGroup;
-		
+
 		// Fix rh2ActionOn - affects whether object selection is modified by expressions, or used
 		const rh2ActionOn = this.rhPtr.rh2ActionOn;
 		if (rh2ActionOn)
 			this.rhPtr.rh2ActionOn = false;
-		
+
 		// Something must be passed as second param here.
 		// rhExpTokens gets messed up from undefined when it's not passed.
 		// Some objects like AdvGameBoard always pass this.ho.getEventParam(),
@@ -548,14 +548,14 @@ class EdifRuntime {
 		//
 		// Perhaps a KnP-ism? Something for storing an argument for later variable,
 		// much non-DS users would use global values for fastloop "parameters"?
-		// 
+		//
 		// TODO: Confirm with Yves?
-		
+
 		// Note rhCurParam0 is saved and restored inside generateEvent, even in MMF2 HTML5.
 		// It's the only event state variable that is, in MMF2's generateEvent.
 		// CF2.5 is much more hardened against running events inside expressions,
 		// something that requires a lot of state saving as we do here.
-		
+
 		this.hoPtr.generateEvent(id, 0);
 
 		this.rhPtr.rh2ActionOn = rh2ActionOn;
@@ -569,8 +569,8 @@ class EdifRuntime {
 		this.hoPtr.reHandle();
 	}
 	/**
-	 * 
-	 * @param {number} fv 
+	 *
+	 * @param {number} fv
 	 * @returns CRunExtension | null
 	 */
 	GetRunObjFromFixed(fv) { /* @ts-ignore */
@@ -604,7 +604,7 @@ class EdifRuntime {
 	/**
 	 * For Object action parameters. Returns the object/qualifier OIListIndex used in the events; only necessary if you are looping the instances yourself.
 	 * Reads OI number from parameter, used with object parameter for actions
-	 * @param {number} paramIndex Index of action/condition to read param from 
+	 * @param {number} paramIndex Index of action/condition to read param from
 	 * @returns number
 	 * @remarks This works for conditions too, but it should be unnecessary, as they're passed this OI directly.
 	 */
@@ -880,7 +880,7 @@ const wasSetup = function () {
 			this.set_EventCount(-5); // does not match rh2EventCount, so implictly selects all
 			return;
 		}
-	
+
 		this.set_NumOfSelected(this.get_NObjects());
 		this.set_ListSelected(this.get_Object());
 		this.set_EventCount(rhPtr.GetRH2EventCount());
@@ -1034,7 +1034,7 @@ const DarkScript_Type = Object.freeze({
 	Integer: 1,
 	String: 2, // String must be before float, because ExpReturnType has it that way
 	Float: 3,
-	
+
 	// UPDATE THESE WHEN CHANGING THE ABOVE
 	NumCallableReturnTypes: 3,
 	MaskReturnTypes: 0x3,
@@ -1098,7 +1098,7 @@ const DarkScript_Expected = Object.freeze({
 	Always: 1,
 	Either: 2,
 });
-/** Flags indicating variant of DarkScript function, e.g. object selection kept inside @enum {number} 
+/** Flags indicating variant of DarkScript function, e.g. object selection kept inside @enum {number}
  *  @remarks If this is updated, look everywhere for KR func regexes, like running from script and declaration/template setup */
 const DarkScript_Flags = Object.freeze({
 	None: 0b00,
@@ -1135,12 +1135,12 @@ class DarkScript_ExpInfo {
 }
 
 class DarkScript_FunctionTemplate {
-	/** 
-	 * @param {CRunDarkScript} ext 
-	 * @param {DarkScript_Expected} delayable 
+	/**
+	 * @param {CRunDarkScript} ext
+	 * @param {DarkScript_Expected} delayable
 	 * @param {string} funcName Function name
 	 * @param {boolean} recursable Recursable
-	 * @param {DarkScript_Expected} repeatable 
+	 * @param {DarkScript_Expected} repeatable
 	 * @param {DarkScript_Type} returnType
 	 */
 	constructor(ext, funcName, delayable, repeatable, recursable, returnType) {
@@ -1180,10 +1180,10 @@ class DarkScript_FunctionTemplate {
 /** @constructor */
 class DarkScript_RunningFunction {
 	/**
-	 * 
-	 * @param {DarkScript_FunctionTemplate} funcTemplate 
-	 * @param {boolean} active 
-	 * @param {number} numRepeats 
+	 *
+	 * @param {DarkScript_FunctionTemplate} funcTemplate
+	 * @param {boolean} active
+	 * @param {number} numRepeats
 	 */
 	constructor(funcTemplate, active, numRepeats) {
 		/** @type DarkScript_FunctionTemplate*/
@@ -1244,7 +1244,7 @@ class DarkScript_RunningFunction {
 
 class DarkScript_DelayedFunction {
 	/**
-	 * 
+	 *
 	 * @param {DarkScript_RunningFunction} func Function to delay
 	 * @param {number} startFrame Extension tick this was queued at (not queued for)
 	 */
@@ -1323,7 +1323,7 @@ class CRunDarkScript extends CRunExtension {
 		this.conversionStrictness = DarkScript_ConversionStrictness.Exact;
 		/** @type DarkScript_AllowNoReturnValue */
 		this.whenAllowNoRVSet = DarkScript_AllowNoReturnValue.Never;
-		
+
 		/** If true, a function can't be run without a pre-existing template @type boolean */
 		this.funcsMustHaveTemplate = false;
 		/** If true, sends template list to new Fusion frames after frame switch.
@@ -1394,7 +1394,7 @@ class CRunDarkScript extends CRunExtension {
 
 		/** @type {DarkScript_RunningFunction | null} */
 		this.foreachFuncToRun = null;
-		
+
 		/** See numFuncVariantsToGenerateCF25 comments in original C++
 			Number of parameters that expressions permit @constant @type Number */
 		this.numParamsToAllow = 6;
@@ -1410,7 +1410,7 @@ class CRunDarkScript extends CRunExtension {
 		this.actParameters = [];
 		/**	@type {EdifRuntime} */
 		this.Runtime = null;// new darkEdif.EdifRuntime(this);
-	
+
 		// =============================
 		// Function arrays
 		// =============================
@@ -1476,7 +1476,7 @@ class CRunDarkScript extends CRunExtension {
 			/* 12 */ this.Logging_OnAnyFunctionCompletedOK,
 			/* 13 */ this.Logging_OnAnyFunctionAborted,
 			/* 14 */ this.IsLastRepeatOfFunction,
-		
+
 			// update getNumOfConditions function if you edit this!!!!
 		];
 		/** @type {Function[]} */
@@ -1484,7 +1484,7 @@ class CRunDarkScript extends CRunExtension {
 			/* 0 */ this.Logging_GetDarkScriptError,
 			/* 1 */ this.Logging_GetAbortReason,
 			/* 2 */ this.Logging_GetCurrentLog,
-		
+
 			/* 3 */ this.RunningFunc_GetRepeatIndex,
 			/* 4 */ this.RunningFunc_GetNumRepeatsLeft,
 			/* 5 */ this.RunningFunc_GetNumRepeatsTotal,
@@ -1498,11 +1498,11 @@ class CRunDarkScript extends CRunExtension {
 			/* 13 */ this.RunningFunc_GetParamValueByIndexS,
 			/* 14 */ this.RunningFunc_GetAllParamsAsText,
 			/* 15 */ this.RunningFunc_GetCallStack,
-		
+
 			/* 16 */ this.InternalLoop_GetIndex,
 			/* 17 */ this.InternalLoop_GetVarName,
 			/* 18 */ this.InternalLoop_GetVarType,
-		
+
 			/* 19 */ this.FuncTemplate_GetFunctionName,
 			/* 20 */ this.FuncTemplate_GetNumRequiredParams,
 			/* 21 */ this.FuncTemplate_GetNumPossibleParams,
@@ -1519,7 +1519,7 @@ class CRunDarkScript extends CRunExtension {
 			/* 32 */ this.FuncTemplate_ParamIndexByName,
 			/* 33 */ this.FuncTemplate_ParamTypeByName,
 			/* 34 */ this.FuncTemplate_ParamDefaultValByName,
-		
+
 			/* 35 */ this.LastReturn_AsInt,
 			/* 36 */ this.LastReturn_AsFloat,
 			/* 37 */ this.LastReturn_AsString,
@@ -1528,11 +1528,11 @@ class CRunDarkScript extends CRunExtension {
 			/* 40 */ this.TestFunc,
 			// Dummies until ID 59; 60 is first non-dummy generated expression
 		];
-		
+
 		/** @type {DarkScript_ExpInfo[]} */
 		this.ExpInfos = [];
 		this.AutoGenerateExpressions();
-			
+
 		/// <summary> Prototype definition </summary>
 		/// <description> This class is a sub-class of CRunExtension, by the mean of the
 		/// CServices.extend function which copies all the properties of
@@ -1570,7 +1570,7 @@ class CRunDarkScript extends CRunExtension {
 			// Copy all object properties from EDITDATA to Extension
 			this.globalID = props['GetPropertyStr']('Global ID');
 			let strictProp = props['GetPropertyStr']('Conversion strictness level');
-			this.conversionStrictness = 
+			this.conversionStrictness =
 				strictProp == "Exact" ? DarkScript_ConversionStrictness.Exact :
 				strictProp == "Float <-> Integer OK" ? DarkScript_ConversionStrictness.Numeric :
 				strictProp == "Any conversion (e.g. \"1\" <-> 1.0)" ? DarkScript_ConversionStrictness.AnyWithAborts :
@@ -1578,7 +1578,7 @@ class CRunDarkScript extends CRunExtension {
 			if (this.conversionStrictness == -1) {
 				darkEdif.consoleLog(this, `Unrecognised conversion strictness property value "${strictProp}".`);
 			}
-			
+
 			this.funcsMustHaveTemplate = props['IsPropChecked']("Require declaration for all functions");
 			this.keepTemplatesAcrossFrames = props['IsPropChecked']("Keep declarations across frame switches");
 			this.keepGlobalScopedVarsAcrossFrames = props['IsPropChecked']("Keep global vars across frame switches");
@@ -1640,18 +1640,18 @@ class CRunDarkScript extends CRunExtension {
 			++this.curFrame;
 			const nowMS = Date.now();
 			const now = new Date();
-		
+
 			for (let i = 0; i < this.globals.pendingFuncs.length; ++i) {
-				if (this.globals.pendingFuncs[i].useTicks ? 
-					this.globals.pendingFuncs[i].runAtTick <= this.curFrame : 
+				if (this.globals.pendingFuncs[i].useTicks ?
+					this.globals.pendingFuncs[i].runAtTick <= this.curFrame :
 					this.globals.pendingFuncs[i].runAtTime < now) {
 					let pf = this.globals.pendingFuncs[i];
-		
+
 					if (pf.useTicks && pf.startFrame < this.curFrame) {
-						this.CreateError("Warning: delayed function \"%s\" started too late (%i < %i).", 
+						this.CreateError("Warning: delayed function \"%s\" started too late (%i < %i).",
 						pf.funcToRun.funcTemplate.name, pf.startFrame, this.curFrame);
 					}
-		
+
 					this.curDelayedFunc = pf;
 					pf.funcToRun.runLocation = this.Sub_GetLocation(23);
 					pf.funcToRun.isVoidRun = true;
@@ -1673,7 +1673,7 @@ class CRunDarkScript extends CRunExtension {
 					this.curDelayedFunc = null;
 				}
 			}
-		
+
 			return this.globals.pendingFuncs.length == 0 ? CRunExtension.REFLAG_ONESHOT : 0;
 		};
 
@@ -1703,14 +1703,14 @@ class CRunDarkScript extends CRunExtension {
 				this.globals = null;
 				return;
 			}
-		
+
 			// should this ever be true
 			if (this.globals.runningFuncs.length != 0) {
 				darkEdif.consoleLog(this, "Unexpectedly, functions were still executing during destroy.");
 			}
-		
+
 			this.globals.pendingFuncs = this.globals.pendingFuncs.filter(pf => !pf.keepAcrossFrames);
-		
+
 			// Check function declaration should be cleared on end
 			if (!this.keepTemplatesAcrossFrames) {
 				this.globals.functionTemplates.length = 0;
@@ -1814,7 +1814,7 @@ class CRunDarkScript extends CRunExtension {
 				}
 			}
 
-			const numArgs = func != this.VariableFunction ? 
+			const numArgs = func != this.VariableFunction ?
 				func.length :
 				this.ExpInfos[num].NumOfParams;
 
@@ -1836,7 +1836,7 @@ class CRunDarkScript extends CRunExtension {
 		}
 		this.ExpInfos = new Array(this.lastNonFuncID + 1);
 
-		const GenerateExpressionFuncFor = function(inputID) { 
+		const GenerateExpressionFuncFor = function(inputID) {
 			const NumVariants = DarkScript_Flags.Both + 1;
 			let funcID = inputID;
 			let flags = (funcID & DarkScript_Flags.Both);
@@ -2003,7 +2003,7 @@ class CRunDarkScript extends CRunExtension {
 				str = ret.substring(0, ret.length - 2) + ") [ID " + ExpInfo.ID + ", param count " + ExpInfo.NumOfParams + "]\n";
 				ret = str;
 
-				str2 += (ExpInfo.Flags == DarkScript_ExpReturnType.String ? "$" : "") + 
+				str2 += (ExpInfo.Flags == DarkScript_ExpReturnType.String ? "$" : "") +
 					"() [expression ID " + ExpInfo.ID + ", " + ExpInfo.ID + "].";
 				ret = str2;
 				console.debug(ret);
@@ -2018,7 +2018,7 @@ class CRunDarkScript extends CRunExtension {
 			}
 		};
 		for (let i = 0; i < this.numFuncVariantsToGenerate; ++i) {
-			GenerateExpressionFuncFor.call(this, i); 
+			GenerateExpressionFuncFor.call(this, i);
 		}
 	};
 	/** @returns string | number */
@@ -2408,17 +2408,17 @@ class CRunDarkScript extends CRunExtension {
 				if (poil.get_Oi() == this.rdPtr.get_rHo().get_Oi()) {
 					continue;
 				}
-	
+
 				// Invalidate the selection by making the event count not match, as opposed to explicitly selecting all
 				poil.SelectAll(this.rh, false);
 			}
 		}
-	
+
 		const rh2EventCount = this.rh.GetRH2EventCount();
 		for (let i = 0; i < selectedObjects.length; ++i) {
 			const sel = selectedObjects[i];
 			let poil = sel.poil;
-	
+
 			poil.set_EventCount(rh2EventCount);
 			poil.set_ListSelected(-1);
 			poil.set_NumOfSelected(0);
@@ -2466,7 +2466,7 @@ class CRunDarkScript extends CRunExtension {
 		else {
 			return false;
 		}
-	
+
 		return true;
 	};
 	TypeToString(type) {
@@ -2477,7 +2477,7 @@ class CRunDarkScript extends CRunExtension {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param {string} cppFuncName C++ function name, for error reporting
 	 * @param {string} funcNameOrBlank DarkScript func name, or blank for current running func
 	 * @returns DarkScript_FunctionTemplate | null
@@ -2493,7 +2493,7 @@ class CRunDarkScript extends CRunExtension {
 			}
 			return this.globals.runningFuncs[this.globals.runningFuncs.length - 1].funcTemplate;
 		}
-	
+
 		// Match by name
 		const nameL = this.ToLower(funcNameOrBlank);
 		const res = this.globals.functionTemplates.find(f => { return f.nameL == nameL; });
@@ -2503,7 +2503,7 @@ class CRunDarkScript extends CRunExtension {
 		return res;
 	};
 	/**
-	 * 
+	 *
 	 * @param {string} cppFuncName C++ function name, for error reporting
 	 * @param {string} funcNameOrBlank DarkScript func name, or blank for current running func
 	 * @returns DarkScript_RunningFunction | null
@@ -2515,7 +2515,7 @@ class CRunDarkScript extends CRunExtension {
 		if (funcNameOrBlank.length == 0) {
 			return this.globals.runningFuncs[this.globals.runningFuncs.length - 1];
 		}
-	
+
 		// Match by name
 		const nameL = this.ToLower(funcNameOrBlank);
 		const res = this.globals.runningFuncs.find(function(f) { return f.funcTemplate.nameL == nameL;} );
@@ -2601,25 +2601,25 @@ class CRunDarkScript extends CRunExtension {
 		if (paramNum < 0) {
 			return this.CreateErrorExp(null, "%s: param index below 0. (%i)", cppFuncName, paramNum);
 		}
-	
+
 		const rf = this.Sub_GetRunningFunc(cppFuncName, "");
 		if (!rf) {
 			return null;
 		}
-	
+
 		if (rf.funcTemplate.params.length < paramNum) {
 			return this.CreateErrorExp(null, "%s: param index out of range (0 < %i < %zu).",
 				cppFuncName, paramNum, rf.funcTemplate.params.length);
 		}
-	
+
 		return rf.paramValues[paramNum];
 	};
 	/**
-	 * 
-	 * @param {boolean} Opt 
-	 * @param {null} Ret 
+	 *
+	 * @param {boolean} Opt
+	 * @param {null} Ret
 	 * @param {string} Error format
-	 * @param  {...any} a 
+	 * @param  {...any} a
 	 * @returns null
 	 */
 	CreateErrorExpOpt(Opt, Ret, Error, ...a) {
@@ -2628,12 +2628,12 @@ class CRunDarkScript extends CRunExtension {
 		}
 		return Ret;
 	};
-	CreateErrorExp(Ret, Error, ...a) { 
+	CreateErrorExp(Ret, Error, ...a) {
 		this.CreateError(Error, a);
 		return Ret;
 	};
 	/**
-	 * 
+	 *
 	 * @param {string} cppFuncName C++ function name, for error reporting
 	 * @param {string} scopedVarName Scoped variable name to look for
 	 * @param {DarkScript_Expected} shouldBeParam Allows you to search for param alone, or as well as scoped vars.
@@ -2645,14 +2645,14 @@ class CRunDarkScript extends CRunExtension {
 		if (scopedVarName.length == 0) {
 			return this.CreateErrorExpOpt(makeError, null, "%s: param/scoped var name is blank.", cppFuncName);
 		}
-	
+
 		let rf = this.globals.runningFuncs.length == 0 && !makeError ? null : this.Sub_GetRunningFunc(cppFuncName, "");
 		if (!rf) {
 			return null;
 		}
-	
+
 		const strL = this.ToLower(scopedVarName);
-	
+
 		if (shouldBeParam != DarkScript_Expected.Always) {
 			const scopedVar = this.globals.scopedVars.find(
 				function(a) { return a.nameL == strL; }
@@ -2663,7 +2663,7 @@ class CRunDarkScript extends CRunExtension {
 				}
 				return scopedVar.defaultVal;
 			}
-	
+
 			// Must be scoped var, not param, and not found - ded
 			if (shouldBeParam == DarkScript_Expected.Never) {
 				return this.CreateErrorExpOpt(makeError, null, "%s: %s: scoped var name \"%s\" not found.\n%s",
@@ -2671,7 +2671,7 @@ class CRunDarkScript extends CRunExtension {
 			}
 		}
 		// shouldBeParam is either Either or Always, Never would've returned in ^ already
-	
+
 		const param = rf.funcTemplate.params.findIndex(
 			function(a) { return a.nameL == strL; }
 		);
@@ -2697,12 +2697,12 @@ class CRunDarkScript extends CRunExtension {
 			if (paramNum < 0) {
 				return this.CreateErrorExp(null, "%s: param index below 0. (%i)", cppFuncName, paramNum);
 			}
-		
+
 			if (f.params.length < paramNum) {
 				return this.CreateErrorExp(null, "%s: param index out of range (0 < %i < %zu).",
 					cppFuncName, paramNum, f.params.length);
 			}
-		
+
 			return f.params[paramNum];
 		}
 		if (typeof paramNumOrStr == 'string') {
@@ -2710,17 +2710,17 @@ class CRunDarkScript extends CRunExtension {
 			if (!f) {
 				return null;
 			}
-		
+
 			if (paramName.length == 0) {
 				return this.CreateErrorExp(null, "%s: param name is blank.", cppFuncName);
 			}
-		
+
 			const strL = this.ToLower(paramName);
 			const param = f.params.find(a => { return a.nameL == strL; });
 			if (param == null) {
 				return this.CreateErrorExp(null, "%s: param name \"%s\" not found.", cppFuncName, paramName);
 			}
-		
+
 			return param;
 		}
 
@@ -2733,19 +2733,19 @@ class CRunDarkScript extends CRunExtension {
 		if (funcName.length == 0) {
 			return this.CreateErrorExp(null, "%s: func name is blank.", cppFuncName);
 		}
-	
+
 		const f = this.Sub_GetFuncTemplateByName(cppFuncName, funcName);
 		if (!f) {
 			return null;
 		}
-	
+
 		const strL = this.ToLower(scopedVarName);
 		const scopedVar = f.scopedVarOnStart.find(a => { return a.nameL == strL; });
 		if (scopedVar == null) {
 			f.scopedVarOnStart.push(new DarkScript_ScopedVar(scopedVarName, DarkScript_Type.Any, false, -1));
 			return f.scopedVarOnStart[f.scopedVarOnStart.length - 1];
 		}
-	
+
 		return scopedVar;
 	};
 
@@ -2822,27 +2822,27 @@ class CRunDarkScript extends CRunExtension {
 	};
 
 	/**
-	 * 
-	 * @param {DarkScript_RunningFunction} a 
-	 * @param {DarkScript_RunningFunction} b 
+	 *
+	 * @param {DarkScript_RunningFunction} a
+	 * @param {DarkScript_RunningFunction} b
 	 * @returns boolean
 	 */
 	Sub_FunctionMatches(a, b) {
 		if (a == b || a.funcTemplate == b.funcTemplate)
 			return true;
-	
+
 		// If templates must exist, there cannot be lambda, so the func templates are always shared
 		// by being in globals->funcTemplates, so the above if ^ would have triggered from template matching
 		if (this.funcsMustHaveTemplate) {
 			return false;
 		}
-	
+
 		// Possible lambda, have to check func name
 		return a.funcTemplate.nameL == b.funcTemplate.nameL;
 	};
 	/**
-	 * 
-	 * @param {number} actID 
+	 *
+	 * @param {number} actID
 	 * @returns string
 	 */
 	Sub_GetLocation(actID) {
@@ -2855,7 +2855,7 @@ class CRunDarkScript extends CRunExtension {
 			if (evg == null) {
 				return "unknown (action?)";
 			}
-	
+
 			let cur = evg.GetCAByIndex(0);
 			let i = 0;
 			for (; i < evg.get_evgNCond(); ++i) {
@@ -2863,17 +2863,17 @@ class CRunDarkScript extends CRunExtension {
 			}
 			let lastOI = cur.get_evtOi();
 			let str = "";
-	
+
 			for (i = 0; i < evg.get_evgNAct(); ++i) {
 				if (cur == exp) {
 					lastOI = cur.get_evtOi();
 					// We're using 1-based for action index, so increment i
 					++i;
-	
+
 					// If it's DarkScript, try not to say "DarkScript action running DarkScript".
 					// We check the name, in case there's multiple DarkScripts named differently by user.
 					const name = ext.Runtime.ObjectSelection.GetOILFromOI(lastOI).get_name();
-	
+
 					if (ext.rdPtr.get_rHo().get_Oi() != lastOI || name != "DarkScript") {
 						str += `${name}'s action (index ${i})`;
 					}
@@ -2896,22 +2896,22 @@ class CRunDarkScript extends CRunExtension {
 		// we're not multithreaded, so either it's the Handle() from a delayed function, or it's a Fusion event.
 		const curFusionEvent = darkEdif.GetCurrentFusionEventNum(this);
 		let str = "";
-	
+
 		// Not run inside a DarkScript action, so we'll assume it's run by expression
 		if (actID == -1) {
 			if (curFusionEvent != -1) {
 				str += `DarkScript expression in Fusion event #${curFusionEvent}, in ${GetActionIndex(this)}`;
 				return str;
 			}
-	
+
 			// If this is running, it wasn't detected as being run in a DarkScript action,
 			// and there is no current Fusion event, so it must be getting triggered by Handle(),
 			// but we don't look up location for delayed func then, we look it up when delayed func is queued.
-	
+
 			debugger;
 			return "Unknown event";
 		}
-	
+
 		if (this.$actionFuncs[actID] == this.RunFunction_ActionDummy_Num ||
 			this.$actionFuncs[actID] == this.RunFunction_ActionDummy_String)
 		{
@@ -2934,11 +2934,11 @@ class CRunDarkScript extends CRunExtension {
 			this.$actionFuncs[actID] == this.RunFunction_Delayed_String_MS ||
 			this.$actionFuncs[actID] == this.RunFunction_Delayed_String_Ticks)
 		{
-			str += "DarkScript delayed function call, queued by " + 
+			str += "DarkScript delayed function call, queued by " +
 				this.curDelayedFunc?.fusionStartEvent.substring("DarkScript expression in ".length);
 			return str; // _T("delayed function \""s) + callerOrNull->funcToRun->funcTemplate->name + _T("\" queued by "s) + callerOrNull->fusionStartEvent;
 		}
-	
+
 		console.assert(false && "Unrecognised action ID");
 		return "";
 	};
@@ -2949,7 +2949,7 @@ class CRunDarkScript extends CRunExtension {
 	};
 
 	/**
-	 * 
+	 *
 	 * @param {CRunExtension | null} objToRunOn Single object instance for foreach, or null for non-foreach
 	 * @param {DarkScript_RunningFunction} rf Function to run
 	 * @returns string | number
@@ -3019,7 +3019,7 @@ class CRunDarkScript extends CRunExtension {
 					if (objToRunOn) {
 						this.CreateError("Function \"%s\" was not handled by any On Function \"%s\" for each %s events.",
 							rf.funcTemplate.name, rf.funcTemplate.name,
-							globalsRunningOn.runningFuncs[globalsRunningOn.runningFuncs.length - 1].currentForeachOil < 0 ? "(qualifier)" : 
+							globalsRunningOn.runningFuncs[globalsRunningOn.runningFuncs.length - 1].currentForeachOil < 0 ? "(qualifier)" :
 							objToRunOn.get_rHo().get_OiList().get_name());
 					}
 					else {
@@ -3066,7 +3066,7 @@ class CRunDarkScript extends CRunExtension {
 					rf.funcTemplate.name, rf.funcTemplate.name,
 					rf.currentForeachOil < 0 ? "(qualifier)" : objToRunOn.get_rHo().get_OiList().get_name());
 			}
-			else { 
+			else {
 				this.CreateError("Function \"%s\" has no default return value, and no return value was set by any On Function \"%s\" events.",
 					rf.funcTemplate.name, rf.funcTemplate.name);
 			}
@@ -3117,10 +3117,10 @@ class CRunDarkScript extends CRunExtension {
 		return tc ? tc : "";
 	};
 	/**
-	 * 
-	 * @param {number} oil 
-	 * @param {DarkScript_RunningFunction} runningFunc 
-	 * @returns 
+	 *
+	 * @param {number} oil
+	 * @param {DarkScript_RunningFunction} runningFunc
+	 * @returns
 	 */
 	Sub_RunPendingForeachFunc(oil, runningFunc) {
 		console.info(`Sub_RunPendingForeachFunc executing for oil ${oil} (non-qual: ${oil & 0x7FFF}), function "${runningFunc.funcTemplate.name}".`);
@@ -3151,7 +3151,7 @@ class CRunDarkScript extends CRunExtension {
 				totalSel += a.selectedObjects.length;
 			}
 			console.debug(`Event ${darkEdif.GetCurrentFusionEventNum(this)} starting foreach ` +
-				`func "${runningFunc.funcTemplate.name}"; selection was saved with ${selObjList.length} context ` + 
+				`func "${runningFunc.funcTemplate.name}"; selection was saved with ${selObjList.length} context ` +
 				`objects, ${totalSel} instances within. Will for-each over ${list.length} instances.`);
 		}
 		runningFunc.currentForeachOil = oil;
@@ -3201,16 +3201,16 @@ class CRunDarkScript extends CRunExtension {
 				return this.CreateError("%s: Parameter \"%s\" (index %zu) has a string default value, but is set to type %s.",
 					cppFuncName, paramExpected.name, paramIndex, this.TypeToString(paramExpected.type)), false;
 			}
-	
+
 			// Starts with " but no ending "; or is just a " by itself.
 			if (valueTextToParse[valueTextToParse.length - 1] != '"' || valueTextToParse.length == 1) {
 				return this.CreateError("%s: Parameter \"%s\" (index %zu) has corrupt default value [%s]. Make sure your string parameters end with quotes and are escaped properly.",
 					cppFuncName, paramExpected.name, paramIndex, valueTextToParse), false;
 			}
-	
+
 			// remove starting and ending quotes
 			valueTextToParse = valueTextToParse.slice(1, valueTextToParse.length - 2);
-	
+
 			// Double-quote within the string, without a \ before it.
 			// This turned up during a test and was incredibly annoying, as it silently merged 2nd and 3rd parameter as 2nd didn't correctly end with a ".
 			// Example case: foo("bar",""yes")
@@ -3225,7 +3225,7 @@ class CRunDarkScript extends CRunExtension {
 				if (i == valueTextToParse.length) {
 					break;
 				}
-	
+
 				// escaped backslash, or quote: just remove the escaping
 				if (valueTextToParse[i + 1] == '\\' || valueTextToParse[i + 1] == '"') {
 					valueTextToParse = valueTextToParse.substring(0, i) +
@@ -3249,14 +3249,14 @@ class CRunDarkScript extends CRunExtension {
 						valueTextToParse.substring(i + 2);
 				}
 			}
-	
+
 			let r = new DarkScript_Value(DarkScript_Type.String);
 			r.data = valueTextToParse;
 			r.dataSize = valueTextToParse.length + 1;
 			writeToFunc(r);
 			return true;
 		}
-	
+
 		// expected float
 		const endsWithF = valueTextToParse[valueTextToParse.length - 1].toLowerCase() == 'f';
 		if (endsWithF || valueTextToParse.indexOf('.') != -1) {
@@ -3264,11 +3264,11 @@ class CRunDarkScript extends CRunExtension {
 				return this.CreateError("%s: Parameter \"%s\" (index %zu) has a float default value, but is set to type %s.",
 					cppFuncName, paramExpected.name, paramIndex, this.TypeToString(paramExpected.type)), false;
 			}
-	
+
 			if (endsWithF) {
 				valueTextToParse = valueTextToParse.substring(valueTextToParse.length - 1);
 			}
-	
+
 			let f = parseFloat(valueTextToParse);
 			// Returns 0 and endPos should be set to start pos if failed to convert
 			// If out of bounds of float, should return ERANGE
@@ -3276,26 +3276,26 @@ class CRunDarkScript extends CRunExtension {
 				return this.CreateError("%s: Parameter \"%s\" (index %zu) has corrupt default float value [%s].",
 					cppFuncName, paramExpected.name, paramIndex, valueTextToParse), false;
 			}
-	
+
 			let r = new DarkScript_Value(DarkScript_Type.Float);
 			r.data = f;
 			r.dataSize = 4; // sizeof(float), although JS uses larger doubles
 			writeToFunc(r);
 			return true;
 		}
-	
+
 		if (paramExpected.type != DarkScript_Type.Any && paramExpected.type != DarkScript_Type.Integer) {
 			return this.CreateError("%s: Parameter \"%s\" (index %zu) has an integer default value, but is set to type %s.",
 				cppFuncName, paramExpected.name, paramIndex, this.TypeToString(paramExpected.type)), false;
 		}
-	
+
 		const d = parseInt(valueTextToParse);
 		// Returns NaN if failed to convert
 		if (isNaN(d)) {
 			return this.CreateError("%s: Parameter \"%s\" (index %zu) has corrupt default integer value [%s].",
 				cppFuncName, paramExpected.name, paramIndex, valueTextToParse), false;
 		}
-	
+
 		let r = new DarkScript_Value(DarkScript_Type.Integer);
 		r.data = d;
 		r.dataSize = 4; // sizeof(int), although JS uses larger doubles
@@ -3339,7 +3339,7 @@ class CRunDarkScript extends CRunExtension {
 		if (funcSig[0].length == 0) {
 			return this.CreateError("Template_SetFuncSignature: You must supply a function signature, not blank.");
 		}
-				
+
 		// Test these first cos they're faster
 		if ((recursable & 1) != recursable) {
 			return this.CreateError(`Template_SetFuncSignature: Parameter recursable must be 0 or 1, you supplied ${recursable}.`);
@@ -3568,12 +3568,12 @@ class CRunDarkScript extends CRunExtension {
 		if ((overrideWhenRecursing & 1) != overrideWhenRecursing) {
 			return this.CreateError("Couldn't set scoped var on start; \"override when recursing\" must be 0 or 1, you supplied %i.", overrideWhenRecursing);
 		}
-	
+
 		const p = this.Sub_GetOrCreateTemplateScopedVar("Template_SetScopedVarOnStartI", funcName, varName);
 		if (!p) {
 			return;
 		}
-	
+
 		p.recursiveOverride = overrideWhenRecursing != 0;
 		const val = p.defaultVal;
 		val.data = paramValue;
@@ -3584,12 +3584,12 @@ class CRunDarkScript extends CRunExtension {
 		if ((overrideWhenRecursing & 1) != overrideWhenRecursing) {
 			return this.CreateError("Couldn't set scoped var on start; \"override when recursing\" must be 0 or 1, you supplied %i.", overrideWhenRecursing);
 		}
-	
+
 		const p = this.Sub_GetOrCreateTemplateScopedVar("Template_SetScopedVarOnStartF", funcName, varName);
 		if (!p) {
 			return;
 		}
-	
+
 		p.recursiveOverride = overrideWhenRecursing != 0;
 		const val = p.defaultVal;
 		val.data = paramValue;
@@ -3600,12 +3600,12 @@ class CRunDarkScript extends CRunExtension {
 		if ((overrideWhenRecursing & 1) != overrideWhenRecursing) {
 			return this.CreateError("Couldn't set scoped var on start; \"override when recursing\" must be 0 or 1, you supplied %i.", overrideWhenRecursing);
 		}
-	
+
 		const p = this.Sub_GetOrCreateTemplateScopedVar("Template_SetScopedVarOnStartS", funcName, varName);
 		if (!p) {
 			return;
 		}
-	
+
 		p.recursiveOverride = overrideWhenRecursing != 0;
 		const val = p.defaultVal;
 		val.data = varValue;
@@ -3655,7 +3655,7 @@ class CRunDarkScript extends CRunExtension {
 		if ((funcEnabled & 1) != funcEnabled) {
 			return this.CreateError("Couldn't set function \"%s\" enabled; parameter should be 0 or 1, and was %d.", funcName, funcEnabled);
 		}
-	
+
 		const f = this.Sub_GetFuncTemplateByName("Template_SetEnabled", funcName);
 		if (!f) {
 			return;
@@ -3688,14 +3688,14 @@ class CRunDarkScript extends CRunExtension {
 			return this.CreateError("%s: Can't run two internal loops at once; already running loop" +
 				" \"%s\", can't run loop \"%s\".", "Template_Loop", this.curLoopName, loopName);
 		}
-	
+
 		this.internalLoopIndex = 0;
 		for (const f of this.globals.functionTemplates) {
 			this.curFuncTemplateLoop = f;
 			this.Runtime.GenerateEvent(7);
 			++this.internalLoopIndex;
 		}
-	
+
 		this.curFuncTemplateLoop = null;
 		this.internalLoopIndex = -1;
 	};
@@ -3704,17 +3704,17 @@ class CRunDarkScript extends CRunExtension {
 			return this.CreateError("%s: Empty loop name not allowed.", "DelayedFunctions_Loop");
 		}
 		if (this.curLoopName.length != 0) {
-			return this.CreateError("%s: Can't run two internal loops at once; already running " + 
+			return this.CreateError("%s: Can't run two internal loops at once; already running " +
 				"loop \"%s\", can't run loop \"%s\".", "DelayedFunctions_Loop", this.curLoopName, loopName);
 		}
-	
+
 		this.internalLoopIndex = 0;
 		for (const f of this.globals.pendingFuncs) {
 			this.curDelayedFuncLoop = f;
 			this.Runtime.GenerateEvent(8);
 			++this.internalLoopIndex;
 		}
-	
+
 		this.curDelayedFuncLoop = null;
 		this.internalLoopIndex = -1;
 	};
@@ -3725,7 +3725,7 @@ class CRunDarkScript extends CRunExtension {
 		if (funcName.length == 0) {
 			return this.globals.pendingFuncs.length = 0;
 		}
-	
+
 		const funcNameL = this.ToLower(funcName);
 		this.globals.pendingFuncs = this.globals.pendingFuncs.filter(f => f.funcToRun.funcTemplate.nameL.startsWith(funcNameL));
 	};
@@ -3762,7 +3762,7 @@ class CRunDarkScript extends CRunExtension {
 		// you just run as if the RunObject * is the only instance this action is being run on, and the
 		// Fusion runtime will cycle through each selected object, changing the RunObject * passed by the event.
 		// Otherwise, you cancel this behaviour, and loop the selection yourself.
-		// 
+		//
 		// We want fine-tuned control over loop behaviour - qualifier <-> singular, and stopping loops
 		// midway - so we do it ourselves.
 		// We run this at end of the action, after foreach, as the generated events may cause the cancel
@@ -3810,7 +3810,7 @@ class CRunDarkScript extends CRunExtension {
 		if (funcCallBreakdown == null) {
 			return this.CreateError("%s: Function script \"%s\" not parseable.", "", script);
 		}
-	
+
 		let funcName = funcCallBreakdown[1], redirectedFrom = "";
 		let funcNameL = this.ToLower(funcName);
 		// Make sure it's not a KRFuncXXX() function name. That would work, but the script engine
@@ -3834,23 +3834,23 @@ class CRunDarkScript extends CRunExtension {
 			// seems unnecessary.
 			funcNameIsParam = true;
 		}
-	
+
 		let info = "Script run of " + funcName;
-	
+
 		let values = [];
 		let repeatCount = 0;
 		/** @type DarkScript_FunctionTemplate */
 		let funcTemplate;
-	
+
 		const FindFuncOrDie = () => {
 			// Match by name
 			const funcTemplateIt = this.globals.functionTemplates.find(f => { return f.nameL == funcNameL; });
-	
+
 			if (funcTemplateIt == null) {
 				if (this.funcsMustHaveTemplate) {
 					return this.CreateError("%s: Function script uses function name \"%s\", which has no template.", "RunFunction_Script", funcName), false;
 				}
-	
+
 				funcTemplate = new DarkScript_FunctionTemplate(this, funcName, DarkScript_Expected.Either, DarkScript_Expected.Either, false, DarkScript_Type.Any);
 				let name = 'a';
 				// allow 6 params, we'll delete excess ones later
@@ -3871,7 +3871,7 @@ class CRunDarkScript extends CRunExtension {
 					console.debug(`Script function "${funcName}" is disabled; returning default return value to lastReturn.`);
 					return false;
 				}
-	
+
 				if (funcTemplateIt.redirectFunc.length == 0) {
 					funcTemplate = funcTemplateIt;
 				}
@@ -3881,7 +3881,7 @@ class CRunDarkScript extends CRunExtension {
 					redirectedFrom = funcName;
 					funcName = funcTemplate.name;
 					funcNameL = funcTemplate.nameL;
-	
+
 					// Disabling the redirected function
 					if (!funcTemplate.isEnabled) {
 						this.lastReturn = funcTemplate.defaultReturnValue;
@@ -3893,7 +3893,7 @@ class CRunDarkScript extends CRunExtension {
 						return false;
 					}
 				}
-	
+
 				if (funcTemplate.delaying == DarkScript_Expected.Always) {
 					return this.CreateError("%s: Function script uses function name \"%s\", which is expected to be called delayed only.", "RunFunction_Script", funcName), false;
 				}
@@ -3901,16 +3901,16 @@ class CRunDarkScript extends CRunExtension {
 					return this.CreateError("%s: Function script uses function name \"%s\", which is expected to be called repeating only.", "RunFunction_Script", funcName), false;
 				}
 			}
-	
+
 			return true;
 		};
-	
+
 		if (!funcNameIsParam && !FindFuncOrDie()) {
 			return;
 		}
 		if (funcTemplate == null)
 			return; // shut up intellisense
-	
+
 		if (funcCallBreakdown[2] != null) {
 			let writeTo = new DarkScript_Value(DarkScript_Type.Any);
 			// Regex is dumb and for repeating groups, only the last one will be considered;
@@ -3918,7 +3918,7 @@ class CRunDarkScript extends CRunExtension {
 			// .NET regex does capture repeating groups nicely, but no other regex engines support it.
 			const paramListParser = new RegExp(String.raw`\s*([^",]+|(?:"(?:(?=(?:\\?)).)*?"))\s*,`);
 			const paramList = funcCallBreakdown[2] + ',';
-	
+
 			// We backtrack 1 because regex is 1-based, but C++ params vector is 0-based. We use this to skip KR func parameters.
 			const funcParamIndex = 1 + (funcNameIsParam ? (repeatCountExists ? 2 : 1) : 0);
 			let j = 0;
@@ -3934,7 +3934,7 @@ class CRunDarkScript extends CRunExtension {
 					return this.CreateError("Couldn't run function \"%s\" from script, param value at index %zu was empty or whitespace.",
 						j, funcName.length == 0 ? "<unknown>" : funcName, j - 1);
 				}
-	
+
 				// Func type of run, where instead of Bob("a",2), you run Func("Bob", "a", 2),
 				// or possibly RFunc("Bob", repeat count, "a", 2)
 				if (funcNameIsParam) {
@@ -3973,7 +3973,7 @@ class CRunDarkScript extends CRunExtension {
 						"starting from index %zu, [%.20s].",
 						funcName, funcTemplate.params.length, i, j, i.substring(0, 21));
 				}
-	
+
 				if (!this.Sub_ParseParamValue(info, valueTextToParse,
 					funcTemplate.params[j - funcParamIndex], j - funcParamIndex, (t) => writeTo = t)) {
 					return; // error already reported by Sub_ParseParamValue
@@ -3987,7 +3987,7 @@ class CRunDarkScript extends CRunExtension {
 		else if (funcNameIsParam) { // no params supplied, but we need them because it's KR style
 			return this.CreateError("KR-function argument list is incomplete; expected function name%s.", repeatCountExists ? ", repeat count" : "");
 		}
-	
+
 		const numPassedExpFuncParams = values.length;
 		if (!funcTemplate.isAnonymous) {
 			// No default value, and none provided
@@ -3999,7 +3999,7 @@ class CRunDarkScript extends CRunExtension {
 				values.push(funcTemplate.params[values.length - 1].defaultVal);
 			}
 		}
-		
+
 		const runningFunc = new DarkScript_RunningFunction(funcTemplate, true, repeatCount - 1);
 		for (let i = 0; i < values.length; ++i) {
 			runningFunc.paramValues[i] = values[i];
@@ -4008,7 +4008,7 @@ class CRunDarkScript extends CRunExtension {
 		runningFunc.keepObjectSelection = keepSelection;
 		runningFunc.isVoidRun = true;
 		runningFunc.redirectedFromFunctionName = redirectedFrom;
-	
+
 		/** @type DarkScript_FusionSelectedObjectListCache[] */
 		let selObjList = [];
 		this.evt_SaveSelectedObjects(selObjList);
@@ -4018,7 +4018,7 @@ class CRunDarkScript extends CRunExtension {
 		this.evt_RestoreSelectedObjects(selObjList, true);
 	};
 	/**
-	 * 
+	 *
 	 * @param {string} loopName Fusion dev's DarkScript loop name
 	 * @param {number} includeInherited Whether to include inherited scoped variables, or just topmost
 	 * @returns void
@@ -4033,12 +4033,12 @@ class CRunDarkScript extends CRunExtension {
 		if ((includeInherited & 1) != includeInherited) {
 			return this.CreateError("%s: Can't run scoped variables loop; \"include inherited\" parameter was %d, not 0 or 1.", "RunningFunc_ScopedVar_Loop", includeInherited);
 		}
-	
+
 		const rf = this.Sub_GetRunningFunc("RunningFunc_ScopedVar_Loop", "");
 		if (!rf) {
 			return;
 		}
-	
+
 		this.internalLoopIndex = 0;
 		for (const s of this.globals.scopedVars) {
 			if (includeInherited == 0 && s.level != this.globals.runningFuncs.length) {
@@ -4187,12 +4187,12 @@ class CRunDarkScript extends CRunExtension {
 		if ((includeNonPassed & 1) != includeNonPassed) {
 			return this.CreateError("%s: Can't run params loop; \"include non-passed\" parameter was %d, not 0 or 1.", "RunningFunc_Params_Loop", includeNonPassed);
 		}
-	
+
 		const rf = this.Sub_GetRunningFunc("RunningFunc_Params_Loop", "");
 		if (!rf) {
 			return;
 		}
-	
+
 		let i = 0;
 		for (const p of rf.funcTemplate.params) {
 			if (includeNonPassed == 0 && i++ > rf.numPassedParams) {
@@ -4215,19 +4215,19 @@ class CRunDarkScript extends CRunExtension {
 		if ((cancelForeach & 1) != cancelForeach) {
 			return this.CreateError("Use of StopFunction with an incorrect \"cancel foreach loop\" parameter %i. Must be 0 or 1.", cancelForeach);
 		}
-	
+
 		const cancelCurrentB = cancelCurrentIteration != 0;
 		const cancelNextB = cancelNextIterations != 0;
 		const cancelForeachB = cancelForeach != 0;
 		if (!cancelCurrentB && !cancelNextB && !cancelForeachB) {
 			return this.CreateError("Use of StopFunction with all cancel parameters as 0. This will have no effect.");
 		}
-	
+
 		const rf = this.Sub_GetRunningFunc("RunningFunc_StopFunction", "");
 		if (!rf) {
 			return;
 		}
-	
+
 		if (cancelCurrentB) {
 			rf.currentIterationTriggering = false; // stops instantly in On Function event; next On Function check returns false
 		}
@@ -4242,7 +4242,7 @@ class CRunDarkScript extends CRunExtension {
 		if ((ignoreExistingCancel & 1) != ignoreExistingCancel) {
 			return this.CreateError("Use of ChangeRepeatSetting with an incorrect \"ignore existing cancel\" parameter %i. Must be 0 or 1.", ignoreExistingCancel);
 		}
-	
+
 		if (newRepeatIndex < 0) {
 			return this.CreateError("Use of ChangeRepeatSetting with a new repeat index of %i; must be more or equal to 0.", newRepeatIndex);
 		}
@@ -4252,12 +4252,12 @@ class CRunDarkScript extends CRunExtension {
 		if (newRepeatIndex >= newRepeatCount) {
 			return this.CreateError("Use of ChangeRepeatSetting with a new repeat index of %i, higher than new repeat count %i.", newRepeatIndex, newRepeatCount);
 		}
-	
+
 		const rf = this.Sub_GetRunningFunc("RunningFunc_ChangeRepeatSetting", "");
 		if (!rf || !rf.active) {
 			return;
 		}
-	
+
 		rf.index = newRepeatIndex;
 		rf.numRepeats = newRepeatCount;
 		if (!rf.nextRepeatIterationTriggering && ignoreExistingCancel == 0)
@@ -4267,7 +4267,7 @@ class CRunDarkScript extends CRunExtension {
 		if (error.length == 0) {
 			return this.CreateError("Can't abort with an empty reason.");
 		}
-	
+
 		const rf = this.Sub_GetRunningFunc("RunningFunc_Abort", "");
 		if (!rf) {
 			return;
@@ -4275,7 +4275,7 @@ class CRunDarkScript extends CRunExtension {
 		if (!rf.active) {
 			return this.CreateError("Can't abort twice. Second reason discarded.");
 		}
-	
+
 		let unwindToRunningFuncIndex = 0;
 		if (funcToUnwindTo.length != 0) {
 			const funcToUnwindToL = this.ToLower(funcToUnwindTo);
@@ -4286,14 +4286,14 @@ class CRunDarkScript extends CRunExtension {
 			unwindToRunningFuncIndex = q;
 			console.assert(unwindToRunningFuncIndex >= 0);
 		}
-	
+
 		for (let i = this.globals.runningFuncs.length - 1; i >= unwindToRunningFuncIndex; --i) {
 			const fa = this.globals.runningFuncs[i];
 			fa.abortReason = error;
 			fa.currentIterationTriggering = false;
 			fa.nextRepeatIterationTriggering = false;
 			fa.active = false;
-	
+
 			if (fa.returnValue.type == DarkScript_Type.Any) {
 				fa.returnValue = fa.funcTemplate.defaultReturnValue;
 				// No default return
@@ -4332,12 +4332,12 @@ class CRunDarkScript extends CRunExtension {
 			return this.CreateError("Can't import function \"%s\" from global ID \"%s\"; a function template with that name already exists.", funcName, globalIDToImportFrom);
 		this.globals.functionTemplates.push(ft);
 	};
-	
+
 
 	// ======================================================================================================
 	// Conditions
 	// ======================================================================================================
-	
+
 	AlwaysTrue() {
 		return true;
 	};
@@ -4348,7 +4348,7 @@ class CRunDarkScript extends CRunExtension {
 	};
 
 	// OnError() -> AlwaysTrue()
-	
+
 	OnFunction(name) {
 		// We're running this in a dummy fashion; this may be used in future to make a dependency/call tree
 		if (!this.selfAwareness) {
@@ -4356,12 +4356,12 @@ class CRunDarkScript extends CRunExtension {
 			return false;
 		}
 		console.assert(this.globals.runningFuncs.length != 0);
-	
+
 		let nameR = this.ToLower(name);
 		let lowest = this.globals.runningFuncs[this.globals.runningFuncs.length - 1];
 		console.info("OnFunction(\"%s\") on event %i. Self aware = 1. Current function: \"%s\". Current iteration = %i.",
 			name, darkEdif.GetCurrentFusionEventNum(this), lowest.funcTemplate.name, lowest.currentIterationTriggering ? 1 : 0);
-	
+
 		if (lowest.funcTemplate.nameL != nameR || !lowest.currentIterationTriggering) {
 			return false;
 		}
@@ -4382,21 +4382,21 @@ class CRunDarkScript extends CRunExtension {
 		let lowest = this.globals.runningFuncs[this.globals.runningFuncs.length - 1];
 		console.info("OnForeachFunction(\"%s\") on event %i. Self aware = 1. Current function: \"%s\". Current iteration = %i.",
 			name, darkEdif.GetCurrentFusionEventNum(this), lowest.funcTemplate.name, lowest.currentIterationTriggering ? 1 : 0);
-	
+
 		if (lowest.funcTemplate.nameL != nameR || !lowest.currentIterationTriggering) {
 			return false;
 		}
-	
+
 		// Since it's a foreach
 		let ro = this.Runtime.RunObjPtrFromFixed(lowest.currentForeachObjFV);
 		console.assert(ro != null);
 		const ho = ro.get_rHo();
 		const actionExptOi = lowest.currentForeachOil;
-	
+
 		// For conditions, object parameters are passed as EventParam *, a ParamObject *, to exts;
 		// but DarkEdif reads the OIList num from it and passes that instead, as an int.
 		const conditionExptOi = objOiList;
-	
+
 		// Oi doesn't match, so the condition's selected object does not match the Foreach action.
 		// If an oi >= 0, was on object, otherwise qualifier.
 		// If a singular condition does not match the singular action, or both are qualifiers and don't match,
@@ -4408,16 +4408,16 @@ class CRunDarkScript extends CRunExtension {
 			((actionExptOi & 0x8000) == 0 && !this.allowSingularToTriggerQualifierForeach))) {
 			console.info("OnForeachFunction(\"%s\") on event %i. Oi %i does not match expected Oi %i.",
 				name, darkEdif.GetCurrentFusionEventNum(this), conditionExptOi, actionExptOi);
-	
+
 			// If we just return false from a qualifier event, Fusion crashes.
 			// We have to deselect all the qualifier entries, then return false.
 			for (const oi of new darkEdif.QualifierOIListIterator(this.rhPtr, actionExptOi, darkEdif.Selection.All)) {
 				oi.SelectNone(this.rhPtr);
 			}
-	
+
 			return false;
 		}
-	
+
 		// Condition selected a singular object
 		if ((conditionExptOi & 0xF000) == 0) {
 			// It doesn't match, so we can assume actionExptOi is a qualifier - or the earlier if would've killed it
@@ -4429,18 +4429,18 @@ class CRunDarkScript extends CRunExtension {
 						name, darkEdif.GetCurrentFusionEventNum(this),
 						lowest.currentForeachObjFV, (lowest.currentForeachObjFV & 0xFFFF),
 						ho.GetFixedValue(), ho.get_Number());
-	
+
 					return false;
 				}
 				console.info("OnForeachFunction(\"%s\") on event %i. Fall through. Continuing...",
 					name, darkEdif.GetCurrentFusionEventNum(this));
 			}
-	
+
 			console.info("OnForeachFunction(\"%s\") on event %i. Expected FV is %i, Number = %i, Oi %i; equals passed FV is %i, number %i. Continuing...",
 				name, darkEdif.GetCurrentFusionEventNum(this),
 				lowest.currentForeachObjFV, (lowest.currentForeachObjFV & 0xFFFF),
 				ho.get_Oi(), ho.GetFixedValue(), ho.get_Number());
-	
+
 			// TODO: we may not need to select none to cancel this event.
 			// However, it does seem that in some OR scenarios, not deselecting everything causes the event to proceed
 			// as if all objects matched the selection.
@@ -4456,25 +4456,25 @@ class CRunDarkScript extends CRunExtension {
 			// if actExptOi was not singular and mismatched, the earlier if would've killed it
 			// We need to check the foreach's Oi is within the condition's qualifier Oi list
 			let found = false;
-	
+
 			// For each object in qualifier
 			for (const poil of new darkEdif.QualifierOIListIterator(this.rhPtr, conditionExptOi, darkEdif.Selection.All)) {
 				poil.SelectNone(this.rhPtr);
-	
+
 				if (found) {
 					continue;
 				}
-	
+
 				if (ho.get_Oi() == poil.get_Oi()) {
 					if (lowest.currentIterationTriggering) {
 						this.ObjectSelection.selectOneObject(ro);
 					}
 					found = true;
-	
+
 					console.info("Found OI match: ro FV %i, ro OI %hi, its poil %p, name %s, matches poil OI %hi, %p, name %s.",
 						ho.GetFixedValue(), ho.get_Oi(), ho.get_OiList(), ho.get_OiList().get_name(),
 						poil.get_Oi(), poil, poil.get_name());
-	
+
 					// don't break loop, we want to select none for all objects in qualifier,
 					// or it'll keep the ones we haven't selected none for as implicitly all selected
 				}
@@ -4484,28 +4484,28 @@ class CRunDarkScript extends CRunExtension {
 						poil.get_Oi(), poil, poil.get_name());
 				}
 			}
-	
+
 			if (!found) {
 				console.info("OnForeachFunction(\"%s\") on event %i. Couldn't find FV %i (OI %hi) in qualifier %hi's OI list. Exiting.",
 					name, darkEdif.GetCurrentFusionEventNum(this), lowest.currentForeachObjFV, ho.get_Oi(), conditionExptOi);
 				return false;
 			}
 		}
-	
+
 		if (this['DebugMode']) {
 			let numSel = this.ObjectSelection.getNumberOfSelected(actionExptOi);
-		
+
 			console.info(`OnForeachFunction("${name}") on event ${darkEdif.GetCurrentFusionEventNum(this)}. ` +
 				`Current FV = ${lowest.currentForeachObjFV}; number ${lowest.currentForeachObjFV & 0xFFFF}. ` +
 				`Event count ${this.rhPtr.GetRH2EventCount()}. Checking selection count: ${numSel}. Triggering.`);
-		
+
 			// Pre-restore any objects selected, if needed
 			if (lowest.keepObjectSelection) {
 				//assert(false);
 				this.evt_RestoreSelectedObjects(lowest.selectedObjects, true);
 			}
 		}
-	
+
 		// ObjectSelection.SelectOneObject(ro);
 		lowest.eventWasHandled = true;
 		return lowest.currentIterationTriggering;
@@ -4557,7 +4557,7 @@ class CRunDarkScript extends CRunExtension {
 			console.debug("Logging_OnAnyFunction() on event %i. Self aware = 0. Exiting.", darkEdif.GetCurrentFusionEventNum(this));
 			return false;
 		}
-	
+
 		console.debug("Logging_OnAnyFunction() on event %i. Self aware = 1. Triggering.", darkEdif.GetCurrentFusionEventNum(this));
 		return true;
 	};
@@ -4567,7 +4567,7 @@ class CRunDarkScript extends CRunExtension {
 			console.debug("Logging_OnAnyFunctionCompletedOK() on event %i. Self aware = 0. Exiting.", darkEdif.GetCurrentFusionEventNum(this));
 			return false;
 		}
-	
+
 		console.debug("Logging_OnAnyFunctionCompletedOK() on event %i. Self aware = 1. Triggering.", darkEdif.GetCurrentFusionEventNum(this));
 		return true;
 	};
@@ -4577,7 +4577,7 @@ class CRunDarkScript extends CRunExtension {
 			console.debug("Logging_OnAnyFunctionAborted() on event %i. Self aware = 0. Exiting.", darkEdif.GetCurrentFusionEventNum(this));
 			return false;
 		}
-	
+
 		console.debug("Logging_OnAnyFunctionAborted() on event %i. Self aware = 1. Triggering.", darkEdif.GetCurrentFusionEventNum(this));
 		return true;
 	};
@@ -4696,11 +4696,11 @@ class CRunDarkScript extends CRunExtension {
 		if ((mostRecentAtBottom & 1) != mostRecentAtBottom) {
 			return this.CreateError("Couldn't get call stack; most recent at bottom param %i is invalid, must be 0 or 1.", mostRecentAtBottom), "";
 		}
-	
+
 		if (rewindCount == -1) {
 			rewindCount = this.globals.runningFuncs.length;
 		}
-	
+
 		const nl = "\n";
 		let str = "";
 		let j = 0;

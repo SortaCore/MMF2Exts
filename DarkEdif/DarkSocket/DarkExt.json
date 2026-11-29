@@ -104,7 +104,7 @@
 				[ 34, "Number of packets in"],
 				[ 35, "Number of packets out"]
 			],
-			
+
 			[ 6, "Next new socket ID" ],
 			[ 8, "Get port num from protocol name" ],
 			[ "Built packet",

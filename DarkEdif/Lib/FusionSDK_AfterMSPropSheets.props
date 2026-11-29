@@ -24,9 +24,9 @@
 	<PropertyGroup Label="Configuration" Condition="$(WindowsXPCompatibility)==1 AND $(PlatformToolset)=='v100'">
 		<PlatformToolset>$(FusionSDKPlatformToolset)</PlatformToolset>
 	</PropertyGroup>
-	
+
 	<!-- These Windows debugger properties are unconditionally reset for the most part, so we set them later here. -->
-	
+
 	<!-- Debug in local Windows, using C/C++ native debugger -->
 	<PropertyGroup Condition="'$(DbgBuild)|$(_TargetPlat)|$(Platform)'=='1|Windows|Win32'">
 		<DebuggerFlavor Condition="'$(DebuggerFlavor)'==''">WindowsLocalDebugger</DebuggerFlavor>
@@ -52,7 +52,7 @@
 		<DebugAppDir Condition="'$(DebugAppDir)'==''">$(_FusionSDKTempDir)\TestApp</DebugAppDir>
 		<LocalDebuggerCommandArguments Condition="'$(LocalDebuggerCommandArguments)'==''">/f&quot;$(DebugAppDir)\App0.ccn&quot;</LocalDebuggerCommandArguments>
 	</PropertyGroup>
-	
+
 	<!-- Write the debug MFX into Extensions(\Unicode) in Fusion. -->
 	<ItemDefinitionGroup>
 		<Link>

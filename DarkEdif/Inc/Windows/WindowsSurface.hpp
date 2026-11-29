@@ -450,17 +450,17 @@ struct FusionD3DSurfDriverInfo final
 	// Device pointer, e.g. LPDIRECT3DDEVICE9, ID3D11Device *.
 	// @remarks Does not report as a live object in D3D11 Debug on end of app, as it's already deleted.
 	FusionD3DDevice D3DDevice;
-	
+
 
 	// @brief A direct pointer to a D3D texture in D3D8-9, but a pointer-to-pointer in D3D11.
 	//		  Only inited with cSurface if HWA_RenderTargetTexture type (which is D3D11 only),
 	//		  otherwise null and set on first blit. Not set for frame surface.
 	// @remarks
 	// For D3D9, it is a IDirect3DTexture9 *.
-	// 
-	// For D3D11, set to a ID3D11ShaderResourceView **. Get a ID3D11Texture2D * by calling GetResource.
+	//
+	// For D3D11, this is a ID3D11ShaderResourceView **. Get a ID3D11Texture2D * by calling GetResource on the SRV.
 	// https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-cd3d11_texture2d_desc
-	// 
+	//
 	// CComPtr<ID3D11Texture2D> texture;
 	// (*((ID3D11ShaderResourceView **)x.m_ppD3DTexture))->GetResource((ID3D11Resource**)&texture);
 	FusionD3DTexture D3DTexture;
@@ -967,7 +967,7 @@ public:
 
 	MMF2_ORD(653) BOOL Polygon(LPPOINT pts, int nPts, CFillData * fdFill, BOOL AntiA = FALSE,
 				 BlitMode bm = BlitMode::BMODE_OPAQUE, BlitOp bo = BlitOp::BOP_COPY, LPARAM param = 0) EXDEF;
-	
+
 	MMF2_ORD(652) BOOL Polygon(LPPOINT pts, int nPts, CFillData * fdFill, int thickness, CFillData * fdOutl,
 				 BOOL AntiA = FALSE, BlitMode bm = BlitMode::BMODE_OPAQUE, BlitOp bo = BlitOp::BOP_COPY, LPARAM param = 0, BOOL Fill = TRUE) EXDEF;
 
@@ -1290,7 +1290,7 @@ extern "C" {
 	FusionAPIImport DWORD FusionAPI InitDibHeader(_Notnull_ Appli* idApp, int mode,
 		_In_range_(1, INT32_MAX) int width, _In_range_(1, INT32_MAX) int height,
 		_Notnull_ BITMAPINFO* dib) EXDEF;
-	
+
 	// Fills a DIB with the given color, respecting palette.
 	// @param color Color to fill with
 	FusionAPIImport MMF_ORD(102, 151) void FusionAPI FillDib(_Notnull_ BITMAPINFO* dib, COLORREF color) EXDEF;

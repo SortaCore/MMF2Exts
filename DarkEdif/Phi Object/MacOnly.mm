@@ -13,7 +13,7 @@ extern "C" {
 		[manager createDirectoryAtURL:folder withIntermediateDirectories:true attributes:nil error:&error];
 		NSURL *fileURL = [folder URLByAppendingPathComponent:@"TSPlogfile.txt"];
 		*/
-		
+
 		// OR:
 		NSURL *appFolder = [[[NSBundle mainBundle] bundleURL] URLByDeletingLastPathComponent];
 		NSString *urlString = [appFolder absoluteString];

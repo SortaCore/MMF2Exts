@@ -323,7 +323,7 @@ REFLAG Extension::Handle()
 	// as CPU time is now spent idling, waiting for magical times - and Sleep() is non-exact anyway.
 	// Fusion handles that "correction" and you'll notice it doesn't do it very well; no app really does,
 	// their FPS is rarely a clean 60.0 FPS under load.
-	// 
+	//
 	// If you want consistent handling, don't use clock delay, use tick delay; DS will never miss a tick when delayed functions are queued,
 	// although that does mean if you queue it in 60 frames, and Fusion runs at 10FPS due to high load, it will run after 6 seconds,
 	// whereas if you queued by time of 1 second, it would run at about 10 frames later.
@@ -332,7 +332,7 @@ REFLAG Extension::Handle()
 	// Currently ticks use DS's curFrame for ticks, so it's app frame rate; Fusion does have its own frame ticker,
 	// but I doubt there's any benefit to it, although possibly machine-independent speed being on may mean exts tick more than display,
 	// and maybe the dev is trying to code for backend ticks over display ticks.
-	// 
+	//
 	// Three ways of deciding a time-elapsed function is due to be run:
 	// 1. Assume FPS is high enough; check time to run has already passed (current practice).
 	//    This means functions are likely to run later than their delay, not earlier, running on the tick after elapsed.
