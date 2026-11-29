@@ -295,11 +295,11 @@
 		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif'">(unset)</MMF2Exts_SHA>
 		<!-- Use fallback text file if available; allows standalone zips or other repos to work -->
 		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND
-		Exists('$(MSBuildThisFileDirectory)../MMF2ExtsCommit.txt')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../MMF2ExtsCommit.txt'))</MMF2Exts_SHA>
+		Exists('$(MSBuildThisFileDirectory)../MMF2ExtsCommit.txt')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../MMF2ExtsCommit.txt').Trim())</MMF2Exts_SHA>
 		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND '$(MMF2Exts_SHA)'=='(unset)' AND
-		Exists('$(MSBuildThisFileDirectory)../../MMF2ExtsCommit.txt')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../MMF2ExtsCommit.txt'))</MMF2Exts_SHA>
+		Exists('$(MSBuildThisFileDirectory)../../MMF2ExtsCommit.txt')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../MMF2ExtsCommit.txt').Trim())</MMF2Exts_SHA>
 		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND '$(MMF2Exts_SHA)'=='(unset)' AND
-		Exists('$(SolutionDir)MMF2ExtsCommit.txt')">$([System.IO.File]::ReadAllText('$(SolutionDir)MMF2ExtsCommit.txt'))</MMF2Exts_SHA>
+		Exists('$(SolutionDir)MMF2ExtsCommit.txt')">$([System.IO.File]::ReadAllText('$(SolutionDir)MMF2ExtsCommit.txt').Trim())</MMF2Exts_SHA>
 
 		<!-- We're in Lib, go back to DarkEdif then back to MMF2Exts.
 			 HEAD stores the local branch; check it's master, so we're not in a wip etc -->
@@ -319,7 +319,7 @@
 		<_MMF2Exts_ZIP_Export_SHA_DetectRegex>^([a-f0-9]{40})\t([^\t]*\bmaster\b[^\t]*)?\nFork:.*(  \(unconfirmed\))?.*</_MMF2Exts_ZIP_Export_SHA_DetectRegex>
 		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND '$(MMF2Exts_SHA)'=='(unset)' AND
 		Exists('$(MSBuildThisFileDirectory)/GitArchiveCommit.md')">10</MMF2Exts_SHA>
-		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND '$(MMF2Exts_SHA)'=='10' AND		$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(MSBuildThisFileDirectory)/GitArchiveCommit.md)), $(_MMF2Exts_ZIP_Export_SHA_DetectRegex)).Success)">11</MMF2Exts_SHA>
+		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND '$(MMF2Exts_SHA)'=='10' AND $([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(MSBuildThisFileDirectory)/GitArchiveCommit.md)), $(_MMF2Exts_ZIP_Export_SHA_DetectRegex)).Success)">11</MMF2Exts_SHA>
 		<MMF2Exts_SHA Condition="$(SDKType)=='DarkEdif' AND '$(MMF2Exts_SHA)'=='11'">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(MSBuildThisFileDirectory)/GitArchiveCommit.md)), $(_MMF2Exts_ZIP_Export_SHA_DetectRegex)).Result('$1'))</MMF2Exts_SHA>
 
 		<!-- Any check failed: revert to unset -->
