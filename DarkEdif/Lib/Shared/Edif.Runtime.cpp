@@ -408,7 +408,7 @@ void Edif::Runtime::GenerateEvent(int EventID)
 
 	// While you can use EventID 0x8000 to store two longs in param0/1, that sort of hack isn't really necessary
 	// when you can just save them in the ext and read them back in the condition function.
-	if ((EventID & 0x7FFF) != EventID|| (std::size_t)EventID > SDK->ConditionFunctions.size())
+	if ((EventID & 0x7FFF) != EventID|| (std::size_t)EventID >= SDK->ConditionFunctions.size())
 		return LOGF(_T("Generating invalid event ID %i. Max condition ID is %zu.\n"), EventID, SDK->ConditionFunctions.size() - 1);
 
 	const RuntimeToExtCall lastCall = curCall;
@@ -424,15 +424,15 @@ void Edif::Runtime::GenerateEvent(int EventID)
 	// An expression called by another object has no recorded parent phase here;
 	// only that case needs the runtime's action/condition distinction.
 
-	RuntimeToExtCall curCall = this->curCall;
+	RuntimeToExtCall localCall = this->curCall;
 	// If running an action in this ext, or running an expression and rh2ActionOn shows it is within an action,
 	// then we must save action context; ditto for conditions
-	if ((curCall & (RuntimeToExtCall::Action | RuntimeToExtCall::Condition | RuntimeToExtCall::Expression)) == RuntimeToExtCall::Expression)
-		curCall |= rh->GetRH2ActionOn() ? RuntimeToExtCall::Action : RuntimeToExtCall::Condition;
-	const bool preserveActions = (curCall & RuntimeToExtCall::Action) != RuntimeToExtCall::Unset;
-	const bool preserveConditions = (curCall & RuntimeToExtCall::Condition) != RuntimeToExtCall::Unset;
+	if ((localCall & (RuntimeToExtCall::Action | RuntimeToExtCall::Condition | RuntimeToExtCall::Expression)) == RuntimeToExtCall::Expression)
+		localCall |= rh->GetRH2ActionOn() ? RuntimeToExtCall::Action : RuntimeToExtCall::Condition;
+	const bool preserveActions = (localCall & RuntimeToExtCall::Action) != RuntimeToExtCall::Unset;
+	const bool preserveConditions = (localCall & RuntimeToExtCall::Condition) != RuntimeToExtCall::Unset;
 #if defined(_WIN32) || defined(__APPLE__)
-	EventGroupMP* const group = curCall != RuntimeToExtCall::Handle ? rh->get_EventGroup() : nullptr;
+	EventGroupMP* const group = localCall != RuntimeToExtCall::Handle ? rh->get_EventGroup() : nullptr;
 	const bool preserveOR = preserveConditions && group &&
 		(rh->GetEVGFlags() & EventGroupFlags::OrInGroup) != EventGroupFlags::None;
 	const int oldEventCount = rh->GetRH2EventCount(),
@@ -536,7 +536,7 @@ void Edif::Runtime::GenerateEvent(int EventID)
 	pending.endRoutine = rh2.rh2ActionEndRoutine;
 	std::memcpy(&pending.shuffle, &rh2.rh2ShuffleBuffer, sizeof(pending.shuffle));
 	pending.forEach = rh->rh4.rh4ForEachs;
-	event2* const child = windowsRuntimeSavesActionContext && DarkEdif::IsFusion25Plus ? rh->rhChildEventToExecute : nullptr;
+	event2* const child = windowsRuntimeHasChildEvents ? rh->rhChildEventToExecute : nullptr;
 	const std::size_t valuesSize = 2 * sizeof(CValueMultiPlat);
 	unsigned char* const values = !((lastCall & (RuntimeToExtCall::Action | RuntimeToExtCall::Condition | RuntimeToExtCall::Expression)) != RuntimeToExtCall::Unset) ? nullptr : static_cast<unsigned char*>(_alloca(valuesSize));
 	static_assert(offsetof(RunHeader4, rh4ExpValue2) - offsetof(RunHeader4, rh4ExpValue1) ==
@@ -672,7 +672,7 @@ void Edif::Runtime::GenerateEvent(int EventID)
 #endif // Windows/Apple selection snapshot
 
 	// Nested callbacks must not inherit the caller's phase on this instance.
-	curCall = RuntimeToExtCall::Unset;
+	this->curCall = RuntimeToExtCall::Unset;
 
 	// Detach this event's queued actions before generating, so the generated event doesn't inherit them
 	// and run them as it closes
@@ -741,7 +741,7 @@ void Edif::Runtime::GenerateEvent(int EventID)
 	}
 	if (((lastCall & (RuntimeToExtCall::Action | RuntimeToExtCall::Condition | RuntimeToExtCall::Expression)) != RuntimeToExtCall::Unset))
 		std::memcpy(&rh->rh4.rh4ExpValue1, values, valuesSize);
-	if (preserveOR && windowsRuntimeHasChildEvents && rh->rhModifiedOiList) {
+	if (preserveOR && windowsRuntimeSavesActionContext && rh->rhModifiedOiList) {
 		std::copy(modifiedOils.begin(), modifiedOils.end(), rh->rhModifiedOiList);
 		rh->rhModifiedOiListEnd = rh->rhModifiedOiList + modifiedOils.size();
 	}
@@ -876,7 +876,7 @@ void Edif::Runtime::GenerateEvent(int EventID)
 
 	param1 = oldParam1;
 	param2 = oldParam2;
-	curCall = lastCall;
+	this->curCall = lastCall;
 
 	// Don't think this can ever happen, but it's worth checking
 	if (--generatingEventsCounter < 0)
@@ -1570,7 +1570,7 @@ std::size_t RunHeader::GetNumberOi() {
 	std::size_t numOi = rhNumberOi - 1;
 
 	// Don't use GetOIListByIndex(), it'd recurse back here
-	while (numOi > 0 && ((objInfoList *) ((char *)rhOiList) + (DarkEdif::ObjectSelection::oiListItemSize * (numOi - 1)))->oilOi < 0)
+	while (numOi > 0 && ((objInfoList *) (((char *)rhOiList) + (DarkEdif::ObjectSelection::oiListItemSize * (numOi - 1))))->oilOi < 0)
 		--numOi;
 	return numOi;
 }
