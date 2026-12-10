@@ -1341,7 +1341,7 @@ void DarkEdif::Surface::BlitToFrameWithExtEffects(Point pt /* = Point {}*/)
 		center.x += hotSpot.x;
 		center.y += hotSpot.y;
 
-		cSurf_BlitEx(surf, *frameSurf,
+		cSurf_blitEx(surf, *frameSurf,
 			// Dest position
 			static_cast<float>(pt.x),
 			static_cast<float>(pt.y),
