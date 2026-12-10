@@ -1233,9 +1233,6 @@ https://forums.developer.apple.com/forums/thread/113746?answerId=349757022#34975
 	</UsingTask>
 	<!-- Requires RoslynCodeTaskFactory, added in MSBuild 15.8 (VS 2017 v15.8+) -->
 	<Target Name="Android API check" Condition="'$(MSBuildVersion)' &gt;= '15.8.0.0' and '$(_TargetPlat)'=='Android'" BeforeTargets="BeforeBuild;ClCompile">
-		<Message Importance="High" Text="DarkEdif Android build check: VS_NDKRoot &quot;$(VS_NDKRoot)&quot;" />
-		<Message Importance="High" Text="DarkEdif Android build check: Sysroot &quot;$(Sysroot)&quot;" />
-		<Message Importance="High" Text="DarkEdif Android build check: HostTag &quot;$(HostTag)&quot;" />
 		<PropertyGroup>
 			<MinNDKAPI>0</MinNDKAPI>
 			<MaxNDKAPI>50</MaxNDKAPI>
