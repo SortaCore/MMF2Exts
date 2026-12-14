@@ -1,5 +1,5 @@
 ﻿{
-	// 4-character identifer that uniquely identifies your extension.
+	// 4-character identifier that uniquely identifies your extension.
 	// Can be letters, numbers, or punctuation, but must be 4 ASCII characters.
 	"Identifier": "EXMP",
 	"Dependencies": [ "" ],
