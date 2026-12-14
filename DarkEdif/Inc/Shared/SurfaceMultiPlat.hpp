@@ -537,6 +537,12 @@ namespace DarkEdif
 		// Creates a copy of a section of this surface, overwriting destination surface
 		bool CloneSection(Surface& dest, CloneType type, Rect rect);
 
+		// Resizes the current image to the new size, stretching to fill the space
+		bool ResizeImage(DarkEdif::Size newSize, bool resample = true);
+
+		// Resizes the current image canvas to the new size, filling the space with current transparent color
+		bool ResizeCanvas(DarkEdif::Size newSize);
+
 		// ======================
 		// Surface info
 		// ======================
@@ -786,16 +792,24 @@ namespace DarkEdif
 		// antiAliasing = DWRITE_RENDERING_MODE?
 		// ======================
 
-		int TextWriteOut(std::tstring_view text, Point topLeft, std::uint32_t textAlignMode,
-			Rect &clipRect, std::uint32_t textColor = 0, DarkEdif::FontInfoMultiPlat fontHandle = DarkEdif::FontInfoMultiPlat(),
+		int DrawStringOut(std::tstring_view text, Point topLeft, std::uint32_t textAlignMode,
+			Rect& clipRect, std::uint32_t textColor = 0, FontInfoMultiPlat fontHandle = {},
 			bool transparent = true, BlitOperation blitOp = BlitOperation::Copy,
 			std::uint32_t param = 0, int antiAliasing = 0);
 
-		int	TextWrite(std::tstring_view text, Rect & clipRect, std::uint32_t dtflags, std::uint32_t color = 0,
-			DarkEdif::FontInfoMultiPlat hFnt = DarkEdif::FontInfoMultiPlat(), bool transparent = true,
+		int	DrawString(std::tstring_view text, Rect & clipRect, std::uint32_t dtflags, FontInfoMultiPlat hFnt = {},
+			std::uint32_t color = 0, bool transparent = true,
 			BlitOperation blitOp = BlitOperation::Copy, std::uint32_t param = 0,
 			int antiAliasing = 0, std::size_t dwLeftMargin = 0, std::size_t dwRightMargin = 0,
 			std::size_t dwTabSize = 8);
+
+#if TEXT_OEFLAG_EXTENSION && EditorBuild
+		int DrawStringEditor(std::tstring_view text, Rect& clipRect, DarkEdif::EditDataFont& font,
+			std::uint32_t dtflags = 0, std::uint32_t color = 0, bool transparent = true,
+			BlitOperation blitOp = BlitOperation::Copy, std::uint32_t param = 0,
+			int antiAliasing = 0, std::size_t dwLeftMargin = 0, std::size_t dwRightMargin = 0,
+			std::size_t dwTabSize = 8);
+#endif // Text OEFLAG extension + Editor
 
 		// Is entirely transparent - applies from transparent color or alpha
 		bool IsFullyTransparent() const;

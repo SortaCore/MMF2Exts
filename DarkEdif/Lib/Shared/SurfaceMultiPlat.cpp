@@ -1810,6 +1810,59 @@ bool DarkEdif::Surface::CloneSection(Surface& dest, CloneType type, Rect rect)
 	LOGF(_T("Cannot clone surface, not implemented on this platform\n"));
 	return false;
 }
+bool DarkEdif::Surface::ResizeImage(DarkEdif::Size newSize, bool resample /* = true */)
+{
+	assert(!isLocked && !isLockedAlpha && !dcIsOpen && !isFrameSurface && ownsSurface);
+
+	// Make a copy, then delete original, create in new size, and stretch old to fill new
+	cSurface tmp, * proto = nullptr;
+	tmp.Clone(*surf);
+
+	// Create from prototype and Blit
+	BOOL b = GetSurfacePrototype(&proto, surf->GetDepth(), surf->GetType(), surf->GetDriver());
+	assert(b);
+	const Size origSize = GetSize();
+	surf->Delete();
+	surf->Create(newSize.width, newSize.height, proto);
+	assert(surf->IsValid());
+	const StretchFlags flag = StretchFlags::CopyAlpha | (resample ? StretchFlags::Resample : StretchFlags::None);
+	b = tmp.Stretch(
+		*surf, 0, 0, newSize.width, newSize.height, // Destination
+		0, 0, origSize.width, origSize.height, // Source
+		BMODE_OPAQUE, BOP_COPY, 0, (ULONG)flag);
+	assert(b);
+	obstacleMask.reset();
+	platMask.reset();
+	wasaltered = true;
+	return b;
+}
+bool DarkEdif::Surface::ResizeCanvas(DarkEdif::Size newSize)
+{
+	assert(!isLocked && !isLockedAlpha && !dcIsOpen && !isFrameSurface && ownsSurface);
+
+	// Make a copy, then delete original, create in new size, and stretch old to fill new
+	cSurface tmp, * proto = nullptr;
+	tmp.Clone(*surf);
+
+	// Create from prototype and Blit
+	BOOL b = GetSurfacePrototype(&proto, surf->GetDepth(), surf->GetType(), surf->GetDriver());
+	assert(b);
+	const Size origSize = GetSize();
+	surf->Delete();
+	surf->Create(newSize.width, newSize.height, proto);
+	assert(surf->IsValid());
+	if (!surf->HasAlpha())
+		surf->Fill(surf->GetTransparentColor());
+	b = tmp.Stretch(
+		*surf, 0, 0, origSize.width, origSize.height, // Destination
+		0, 0, origSize.width, origSize.height, // Source
+		BMODE_OPAQUE, BOP_COPY, 0, (ULONG)StretchFlags::CopyAlpha);
+	assert(b);
+	obstacleMask.reset();
+	platMask.reset();
+	wasaltered = true;
+	return b;
+}
 
 static bool NoAlpha(const TCHAR* const func, const std::uint32_t color)
 {
@@ -2542,18 +2595,16 @@ DarkEdif::Size DarkEdif::Surface::GetRotatedRectSize(const Size &orig, float ang
 	return s;
 }
 
-int DarkEdif::Surface::TextWriteOut(std::tstring_view text, Point topLeft, std::uint32_t textAlignMode,
-	Rect& clipRect, std::uint32_t textColor /* = 0 */, DarkEdif::FontInfoMultiPlat fontHandle /* = null */,
-	bool blitTransparent /* = true */, BlitOperation blitOp /* = BlitOperation::Copy */,
+int DarkEdif::Surface::DrawStringOut(std::tstring_view text, Point topLeft, std::uint32_t textAlignMode,
+	Rect& clipRect, std::uint32_t textColor /* = 0 */, DarkEdif::FontInfoMultiPlat fontHandle /* = {}*/,
+	bool transparent /* = true */, BlitOperation blitOp /* = BlitOperation::Copy */,
 	std::uint32_t param /* = 0 */, int antiAliasing /* = 0 */)
 {
 	throw std::runtime_error("Not implemented");
-	// TODO: Confirm anti-aliasing doesn't ignore clip
-	WasAltered(&clipRect);
 }
 
-int	DarkEdif::Surface::TextWrite(std::tstring_view text, Rect& clipRect, std::uint32_t dtflags,
-	std::uint32_t color /* = 0 */, DarkEdif::FontInfoMultiPlat hFnt /* = null */, bool blitTransparent /* = true */,
+int	DarkEdif::Surface::DrawString(std::tstring_view text, Rect& clipRect, std::uint32_t dtflags,
+	DarkEdif::FontInfoMultiPlat hFnt /* = null */, std::uint32_t color /* = 0 */, bool blitTransparent /* = true */,
 	BlitOperation blitOp /* = BlitOperation::Copy */, std::uint32_t param /* = 0 */, int antiAliasing /* = 0 */,
 	std::size_t dwLeftMargin /* = 0 */, std::size_t dwRightMargin /* = 0 */, std::size_t dwTabSize /* = 8 */)
 {
@@ -2561,6 +2612,68 @@ int	DarkEdif::Surface::TextWrite(std::tstring_view text, Rect& clipRect, std::ui
 	// TODO: Confirm anti-aliasing doesn't ignore clip
 	WasAltered(&clipRect);
 }
+
+#if TEXT_OEFLAG_EXTENSION && EditorBuild
+int	DarkEdif::Surface::DrawStringEditor(std::tstring_view text, Rect& clipRect, DarkEdif::EditDataFont & font,
+	std::uint32_t dtflags /* = -1 */, std::uint32_t color /* = 0 */, bool blitTransparent /* = true */,
+	BlitOperation blitOp /* = BlitOperation::Copy */, std::uint32_t param /* = 0 */, int antiAliasing /* = 0 */,
+	std::size_t dwLeftMargin /* = 0 */, std::size_t dwRightMargin /* = 0 */, std::size_t dwTabSize /* = 8 */)
+{
+	if (dtflags == -1)
+		dtflags = font.dtFlags;
+	if (color == -1)
+		color = font.fontColor;
+	if (text.empty())
+		return 0;
+
+	auto nativeFont = font.GetWindowsLogFont();
+	auto hFont = CreateFontIndirect(nativeFont.get());
+	HDC hdc = surf->GetDC();
+	bool validToUse = false;
+	// TODO: Can we rely on GetDC for this, as the native WinGDI's GetDC() uses primary screen only?
+	do {
+		if (!hdc || !hFont)
+			break;
+		HGDIOBJ oldFont = SelectObject(hdc, hFont);
+		if (!oldFont || oldFont == HGDI_ERROR)
+			break;
+
+		TEXTMETRIC tm{};
+		SIZE size{};
+
+		// validToUse is default-true
+		validToUse =
+			GetTextMetrics(hdc, &tm) &&
+			GetTextExtentPoint32(hdc, _T("Test"), 4, &size) &&
+			tm.tmHeight > 0;
+
+		SelectObject(hdc, oldFont);
+		if (!validToUse)
+			break;
+
+		const int textCaps = GetDeviceCaps(hdc, TEXTCAPS);
+		std::vector<WORD> glyphs(text.size());
+		validToUse = ((textCaps & TC_OP_CHARACTER) != 0) &&
+			GetCharacterPlacement(hdc, text.data(), text.size(), 0, nullptr, GCP_GLYPHSHAPE);
+		if (!validToUse)
+			break;
+
+		DWORD missing = GetGlyphIndices(hdc, text.data(), text.size(), glyphs.data(), GGI_MARK_NONEXISTING_GLYPHS);
+		if (missing == GDI_ERROR)
+			break;
+		validToUse = std::find(glyphs.cbegin(), glyphs.cend(), 0xFFFF) == glyphs.cend();
+
+		// TODO: Validate clip region can have any text
+	} while (false);
+
+	int ret = surf->DrawText((const UShortTCHAR *)text.data(), text.size(), (LPRECT)&clipRect, dtflags, color, hFont);
+	if (ret)
+		LOGV(_T("cSurface::DrawText returned %i.\n"), ret);
+	else
+		LOGE(_T("cSurface::DrawText returned %i.\n"), ret);
+	return ret;
+}
+#endif // Text OEFLAG extension + Editor
 
 bool DarkEdif::Surface::IsFullyTransparent() const {
 #ifdef _WIN32

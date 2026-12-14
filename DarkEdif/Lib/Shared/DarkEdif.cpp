@@ -5258,6 +5258,13 @@ void FontInfoMultiPlat::CopyFromEditFont(Extension* const ext, const DarkEdif::E
 DarkEdif::FontInfoMultiPlat::FontInfoMultiPlat(HFONT ptr) : FontInfoMultiPlat() {
 	SetFont(ptr);
 }
+#if TEXT_OEFLAG_EXTENSION && EditorBuild
+// Creates a font info pointing to an editor-font
+DarkEdif::FontInfoMultiPlat::FontInfoMultiPlat(EditDataFont& editFont) {
+	SetFont(editFont.GetWindowsLogFont().get());
+}
+#endif // TEXT_OEFLAG_EXTENSION and EditorBuild
+
 void DarkEdif::FontInfoMultiPlat::SetFont(HFONT ptr) {
 	fontHandle = ptr;
 	if (ptr != NULL)

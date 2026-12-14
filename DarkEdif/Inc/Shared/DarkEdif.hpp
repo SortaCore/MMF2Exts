@@ -683,6 +683,10 @@ namespace DarkEdif {
 		void SetFont(HFONT nativeFont);
 		// Creates a copy of font settings of this native font
 		void SetFont(const LOGFONT* nativeFont);
+#if TEXT_OEFLAG_EXTENSION && EditorBuild
+		// Creates a font info pointing to an editor-font
+		FontInfoMultiPlat(EditDataFont & editFont);
+#endif // TEXT_OEFLAG_EXTENSION
 	private:
 		std::tstring fontName;
 	public:
