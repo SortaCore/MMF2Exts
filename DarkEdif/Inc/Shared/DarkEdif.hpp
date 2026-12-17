@@ -1468,7 +1468,16 @@ void LinkConditionDebug(unsigned int ID, Ret(Struct::*Function)(Args...) const)
 		const json_value &json = curLang["Conditions"sv][ID];
 
 		const int cppParamCount = sizeof...(Args);
-		const int jsonParamCount = json["Parameters"sv].type == json_none ? 0 : json["Parameters"sv].u.array.length;
+		int jsonParamCount = json["Parameters"sv].type == json_none ? 0 : json["Parameters"sv].u.array.length;
+
+		// If this JSON variable is set, this func doesn't read all the ACE parameters, which allows advanced users to call
+		// CNC_XX Expression macros to get parameters themselves.
+		// This lets users decide at runtime whether a parameter is float or integer, which in practice seems the only use.
+		// These initially-unread parameters are not passed to the C++ function and so won't be in the C++ definition.
+		const json_value& numAutoProps = json["NumAutoProps"sv];
+		if (numAutoProps.type == json_integer)
+			jsonParamCount = (int)numAutoProps.u.integer;
+
 		if (cppParamCount != jsonParamCount)
 		{
 			errorStream << curLangName << ": error in linking condition ID "sv << ID << ", "sv << (std::string_view)json["Title"sv] << "; it has "sv
