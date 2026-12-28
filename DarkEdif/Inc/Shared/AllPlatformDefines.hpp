@@ -714,7 +714,7 @@ struct EventGroupMP;
 #define DarkEdifInternalAccessPublic public
 #define DarkEdifInternalAccessPriv private
 
-#ifndef FUSION_INTERNAL_ACCESS
+#if !defined(FUSION_INTERNAL_ACCESS) && !defined(DARKEDIF_INTERNAL_INCLUDE)
 #define DarkEdifInternalAccessProtected protected
 #else
 // no op
