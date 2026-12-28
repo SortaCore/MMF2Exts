@@ -25,11 +25,11 @@ enum class CFCERROR : int {
 // share mode: OF_SHARE_EXCLUSIVE for no read-write from other processes, OF_SHARE_DENY_NONE for other processes
 // having read-write access, OF_SHARE_DENY_WRITE
 // @param mode OF_XX enum
-FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ _NODISCARD MMF2_ORD(424)
+_NODISCARD FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ MMF2_ORD(424)
 	PreferFusionFunc_Unicode(1033, "File_OpenW")
 	HFILE FusionAPI File_OpenA(_In_z_ const char* fname, _In_ int mode) EXDEF;
 // Creates a new file for reading/writing. If file exists, opens and clears its contents. Use File_Open if not preferred.
-FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ _NODISCARD MMF2_ORD(420)
+_NODISCARD FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ MMF2_ORD(420)
 	PreferFusionFunc_Unicode(1031, "File_CreateW")
 	HFILE FusionAPI File_CreateA(_In_z_ const char* fname) EXDEF;
 // Reads the given number of bytes from the file handle. Returns 0 on success, CFCERROR enum on failure.
@@ -37,7 +37,7 @@ FusionAPIImport _Success_(return == 0) _Must_inspect_result_ MMF2_ORD(425)
 	int FusionAPI File_Read(_In_valid_hfile_ HFILE hf, _Out_writes_bytes_(len) void* buf, _In_ DWORD len) EXDEF;
 // Reads given number of bytes, counting how many bytes were successfully read until EOF
 // TODO: Confirm error handling
-FusionAPIImport _Success_(return >= 0) _Must_inspect_result_ _NODISCARD MMF2_ORD(426)
+_NODISCARD FusionAPIImport _Success_(return >= 0) _Must_inspect_result_ MMF2_ORD(426)
 	int FusionAPI File_ReadAndCount(_In_valid_hfile_ HFILE hf, _Out_writes_bytes_(len) void* buf, _In_ DWORD len) EXDEF;
 
 // TODO: Confirm usage and update code docs and SAL
@@ -59,24 +59,24 @@ FusionAPIImport _Success_(return == 0) _Must_inspect_result_ MMF2_ORD(433)
 
 // Gets offset from start of file
 // TODO: What does this return when HFILE is invalid? 0? INT64_MAX?
-FusionAPIImport _NODISCARD MMF2_ORD(423)
+_NODISCARD FusionAPIImport MMF2_ORD(423)
 	DWORD FusionAPI File_GetPosition(_In_valid_hfile_ HFILE hf) EXDEF;
 // Seeks to new position relative to file start, returning original position (from start?)
 // Note: File_SeekBegin_Ex is preferable, but
 // TODO: What does this return when HFILE is invalid? 0? INT64_MAX?
-FusionAPIImport PreferFusionFunc_CF25_296_02(1145, "File_SeekBegin_Ex") MMF2_ORD(430)
+FusionAPIImport PreferFusionFunc_CF25_292_02(1145, "File_SeekBegin_Ex") MMF2_ORD(430)
 	DWORD FusionAPI	File_SeekBegin(_In_valid_hfile_ HFILE hf, _In_range_(0, INT32_MAX) long pos) EXDEF;
 // Seeks to new position relative to current position, returning original position (from start?)
 // TODO: What does this return when HFILE is invalid? 0? INT64_MAX?
-FusionAPIImport PreferFusionFunc_CF25_296_02(1146, "File_SeekCurrent_Ex") MMF2_ORD(431)
+FusionAPIImport PreferFusionFunc_CF25_292_02(1146, "File_SeekCurrent_Ex") MMF2_ORD(431)
 	DWORD FusionAPI	File_SeekCurrent(_In_valid_hfile_ HFILE hf, _In_ long pos) EXDEF;
 // Performs a seek from the end of the file backwards by the specified amount.
 // The position parameter should usually be <= 0.
 // TODO: What does this return when HFILE is invalid? 0? INT64_MAX?
-FusionAPIImport PreferFusionFunc_CF25_296_02(1147, "File_SeekEnd_Ex") MMF2_ORD(432)
+FusionAPIImport PreferFusionFunc_CF25_292_02(1147, "File_SeekEnd_Ex") MMF2_ORD(432)
 	DWORD FusionAPI File_SeekEnd(_In_valid_hfile_ HFILE hf, _In_ long pos) EXDEF;
 
-FusionAPIImport PreferFusionFunc_CF25_296_02(1143, "File_GetLength_Ex") _Success_(return >= 0) _Must_inspect_result_ _NODISCARD MMF2_ORD(422)
+_NODISCARD FusionAPIImport PreferFusionFunc_CF25_292_02(1143, "File_GetLength_Ex") _Success_(return >= 0) _Must_inspect_result_ MMF2_ORD(422)
 	// Returns the file length. Limited to 2GiB files; see File_GetLength_Ex, or SetFilePointerEx.
 	long FusionAPI File_GetLength(_In_valid_hfile_ HFILE hf) EXDEF;
 
@@ -88,22 +88,22 @@ FusionAPIImport PreferFusionFunc_CF25_296_02(1143, "File_GetLength_Ex") _Success
 //			the OS cached it for writing successfully, so you'll see the write error here instead.
 FusionAPIImport [[deprecated("Use CloseHandle()")]] MMF2_ORD(419)
 	void FusionAPI File_Close(_In_valid_hfile_ _Post_invalid_ HFILE hf) EXDEF;
-FusionAPIImport _Must_inspect_result_ _NODISCARD MMF2_ORD(421)
+_NODISCARD FusionAPIImport _Must_inspect_result_ MMF2_ORD(421)
 	BOOL FusionAPI File_ExistA(_In_z_ const char* pName) EXDEF;
 
-FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ _NODISCARD MMF2_UNICODE_OR_CF25_REQUIRED(1033)
+_NODISCARD FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ MMF2_UNICODE_OR_CF25_REQUIRED(1033)
 	HFILE FusionAPI File_OpenW(_In_z_ const UShortWCHAR* fname, _In_ int mode) EXDEF;
-FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ _NODISCARD  MMF2_UNICODE_OR_CF25_REQUIRED(1031)
+_NODISCARD FusionAPIImport _Success_(return != HFILE_ERROR) _Must_inspect_result_ MMF2_UNICODE_OR_CF25_REQUIRED(1031)
 	HFILE FusionAPI	File_CreateW(_In_z_ const UShortWCHAR* fname) EXDEF;
-FusionAPIImport _Must_inspect_result_ _NODISCARD MMF2_UNICODE_OR_CF25_REQUIRED(1032)
+_NODISCARD FusionAPIImport _Must_inspect_result_ MMF2_UNICODE_OR_CF25_REQUIRED(1032)
 	BOOL FusionAPI File_ExistW(_In_z_ const UShortWCHAR* pName) EXDEF;
 
 // Phi note: limited some position parameters to signed int64 max, cos GetLengthEx is.
 // I doubt we'll ever have >8 EiB files though.
 // All these Ex functions are introduced in base CF2.5 from build 292.27, dated 1st April 2019.
-FusionAPIImport _Ret_range_(0, INT64_MAX) _Must_inspect_result_ _NODISCARD CF25_292_27_REQUIRED(1143)
+_NODISCARD FusionAPIImport _Ret_range_(0, INT64_MAX) _Must_inspect_result_ CF25_292_27_REQUIRED(1143)
 	std::int64_t FusionAPI File_GetLength_Ex(_In_valid_hfile_ HFILE hf) EXDEF;
-FusionAPIImport _Ret_range_(0, INT64_MAX) _Must_inspect_result_ _NODISCARD CF25_292_27_REQUIRED(1144)
+_NODISCARD FusionAPIImport _Ret_range_(0, INT64_MAX) _Must_inspect_result_ CF25_292_27_REQUIRED(1144)
 	std::uint64_t FusionAPI File_GetPosition_Ex(_In_valid_hfile_ HFILE hf) EXDEF;
 FusionAPIImport CF25_292_27_REQUIRED(1145) std::uint64_t FusionAPI File_SeekBegin_Ex(_In_valid_hfile_ HFILE hf, _In_range_(0, INT64_MAX) std::int64_t pos) EXDEF;
 FusionAPIImport CF25_292_27_REQUIRED(1146) std::uint64_t FusionAPI File_SeekCurrent_Ex(_In_valid_hfile_ HFILE hf, _In_ std::int64_t pos) EXDEF;
@@ -193,11 +193,11 @@ public:
 
 	// Gets byte position inside file, limited to 2GiB; undefined return if file is larger than 2GiB.
 	// Use GetPositionEx instead, or detach the file and use SetFilePointerEx().
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD PreferFusionFunc_CF25_296_02(1151, "CInputFile::GetPositionEx")
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ PreferFusionFunc_CF25_292_02(1151, "CInputFile::GetPositionEx")
 		long GetPosition() = 0;
 	// Gets number of bytes of the file, limited to 2GiB; undefined return if file is larger than 2GiB.
 	// Use GetLengthEx instead, or detach the file and use GetFileSizeEx().
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD PreferFusionFunc_CF25_296_02(1149, "CInputFile::GetLengthEx")
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ PreferFusionFunc_CF25_292_02(1149, "CInputFile::GetLengthEx")
 		long GetLength() = 0;
 
 	// Relocates the read position by byte offset relative to start or end of file, or current position of read cursor, depending on method.
@@ -206,7 +206,7 @@ public:
 	// @remarks While you can pass a positive offset and write beyond end of file,
 	//			this may create a sparse file and that's probably not wanted.
 	// TODO: Confirm return value semantics when not using start of file seek
-	virtual _Success_(return >= 0) PreferFusionFunc_CF25_296_02(1153, "CInputFile::SeekEx")
+	virtual _Success_(return >= 0) PreferFusionFunc_CF25_292_02(1153, "CInputFile::SeekEx")
 		long Seek(_In_ _When_(method==SEEK_SET, _In_range_(0, INT32_MAX))
 			_When_(method==SEEK_END, _In_range_(INT32_MIN, 0))
 			long offset, _In_range_(0,2) int method) = 0;
@@ -218,11 +218,11 @@ public:
 		int Attach(_In_valid_hfile_ HANDLE hf) = 0;
 	// Removes the stored file handle from the class. The next detach call will return null.
 	// TODO: Confirm NULL or INVALID_HANDLE_VALUE.
-	virtual _Must_inspect_result_ _NODISCARD
+	_NODISCARD virtual _Must_inspect_result_
 		HANDLE Detach() = 0;
 
 	// Reads a section of the file. The memory is const!
-	virtual _Success_(return != nullptr) _Must_inspect_result_ _Ret_bytecount_(nSize) _NODISCARD
+	_NODISCARD virtual _Success_(return != nullptr) _Must_inspect_result_ _Ret_bytecount_(nSize)
 		LPBYTE GetBuffer(_In_ UINT nSize) EXDEF;
 
 	// For freeing if you did Create() then DetachBuffer() only.
@@ -230,10 +230,10 @@ public:
 	virtual void FreeBuffer(_Pre_notnull_ _Post_ptr_invalid_ LPBYTE buf) EXDEF;
 
 	// Gets the file name of this CInputFile. May be null if a memory-based file like CInputMemFile.
-	virtual	_Ret_maybenull_z_ _NODISCARD PreferFusionFunc_Unicode(0, "CInputFile::GetFileNameW") FusionANSIWarning
+	_NODISCARD virtual	_Ret_maybenull_z_ PreferFusionFunc_Unicode(0, "CInputFile::GetFileNameW") FusionANSIWarning
 		char * GetFileNameA() = 0;
 	// Gets the file name of this CInputFile. May be null if a memory-based file like CInputMemFile.
-	virtual	_Ret_maybenull_z_ _NODISCARD MMF2_UNICODE_OR_CF25_REQUIRED(0)
+	_NODISCARD virtual	_Ret_maybenull_z_ MMF2_UNICODE_OR_CF25_REQUIRED(0)
 		UShortWCHAR * GetFileNameW() = 0;
 
 	// Recommended you don't use these, due to conflict with e.g. IFileDialog::GetFileName
@@ -246,11 +246,11 @@ public:
 #endif
 
 	// Gets byte position inside file. Requires CF2.5 build 292.27 or later.
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD CF25_292_27_REQUIRED(1151)
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ CF25_292_27_REQUIRED(1151)
 		LONGLONG GetPositionEx() EXDEF;
 
 	// Gets number of bytes of the file. Requires CF2.5 build 292.27 or later.
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD CF25_292_27_REQUIRED(1149)
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ CF25_292_27_REQUIRED(1149)
 		LONGLONG GetLengthEx() EXDEF;
 
 	// Relocates the read position by byte offset relative to start or end of file, or current position of read cursor, depending on method.
@@ -323,9 +323,9 @@ public:
 		int ReadByte(_Out_ LPBYTE dest) EXDEF;
 	// virtual int ReadWord(LPWORD dest) EXDEF;
 	// virtual int ReadDWord(LPDWORD dest) EXDEF;
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_
 		long GetPosition() EXDEF;
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_
 		long GetLength() EXDEF;
 
 	// Seeks to the specified relative offset from the given exact position.
@@ -343,23 +343,23 @@ public:
 	virtual _Success_(return >= 0) _Must_inspect_result_
 		int Attach(_In_valid_hfile_ HANDLE hf) EXDEF;
 	// Returns the underlying file handle and removes it from ownership
-	virtual	_Must_inspect_result_ _NODISCARD
+	_NODISCARD virtual	_Must_inspect_result_
 		HANDLE Detach() EXDEF;
 
 	// virtual unsigned char * GetBuffer(UINT nSize) EXDEF;
 	// virtual void FreeBuffer(LPBYTE buf) EXDEF;
 
 	// Returns the filename in ANSI - null if no underlying handle, e.g. a CInputMemFile
-	virtual	_Ret_maybenull_z_ _NODISCARD MMF2_ORD(496)
+	_NODISCARD virtual _Ret_maybenull_z_ MMF2_ORD(496)
 		char * GetFileNameA() EXDEF;
 	// Returns the filename in Unicode format - null if no underlying handle, e.g. a CInputMemFile
-	virtual	_Ret_maybenull_z_ _NODISCARD MMF2_UNICODE_OR_CF25_REQUIRED(1039)
+	_NODISCARD virtual _Ret_maybenull_z_ MMF2_UNICODE_OR_CF25_REQUIRED(1039)
 		UShortWCHAR * GetFileNameW() EXDEF;
 	// Gets byte position inside file. Requires CF2.5 build 292.27 or later.
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD CF25_292_27_REQUIRED(1150)
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ CF25_292_27_REQUIRED(1150)
 		LONGLONG GetPositionEx() EXDEF;
 	// Gets number of bytes of the file. Requires CF2.5 build 292.27 or later.
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD CF25_292_27_REQUIRED(1148)
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ CF25_292_27_REQUIRED(1148)
 		LONGLONG GetLengthEx() EXDEF;
 	// Relocates the read position by byte offset relative to start or end of file, or current position of read cursor, depending on method.
 	// Requires CF2.5 build 292.27 or later.
@@ -460,7 +460,7 @@ public:
 
 	// Reads the size of the current buffer, limited to 2GiB.
 	// TODO: What does this return if no buffer? 0?
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD MMF2_ORD(525)
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_ MMF2_ORD(525)
 		long GetLength() EXDEF;
 	// Moves the internal cursor to a new position relative to the buffer.
 	// Relocates the read position by byte offset relative to start or end of file, or current position of read cursor, depending on method.
@@ -480,11 +480,11 @@ public:
 		int Attach(_In_valid_hfile_ HANDLE hf) EXDEF;
 	// Removes the stored file handle from the class. The next detach call will return null.
 	// TODO: Confirm NULL or INVALID_HANDLE_VALUE.
-	virtual	_Must_inspect_result_ _NODISCARD MMF2_ORD(404)
+	_NODISCARD virtual	_Must_inspect_result_ MMF2_ORD(404)
 		HANDLE Detach() EXDEF;
 
 	// Reads a section of the file. The memory is const!
-	virtual _Success_(return != nullptr) _Must_inspect_result_ _Ret_bytecount_(nSize) _NODISCARD MMF2_ORD(473)
+	_NODISCARD virtual _Success_(return != nullptr) _Must_inspect_result_ _Ret_bytecount_(nSize) MMF2_ORD(473)
 		LPBYTE GetBuffer(_In_ UINT nSize) EXDEF;
 	// For freeing if you did Create() then DetachBuffer() only.
 	// Otherwise, destroy the object, or detach the buffer then free.
@@ -544,7 +544,7 @@ public:
 	virtual _Must_inspect_result_ MMF2_ORD(778)
 		DWORD GetLength() = 0;
 
-	virtual _Success_(return >= 0) _Must_inspect_result_ _NODISCARD
+	_NODISCARD virtual _Success_(return >= 0) _Must_inspect_result_
 		long GetPosition() = 0;
 	virtual
 		long Seek(long pos, int method) = 0;
@@ -608,10 +608,10 @@ public:
 	virtual _Success_(return == 0) _Must_inspect_result_ MMF2_ORD(454)
 		int Flush() EXDEF;
 	// Gets number of bytes written so far. Unsigned; no failure value documented.
-	virtual _Must_inspect_result_ _NODISCARD MMF2_ORD(517)
+	_NODISCARD virtual _Must_inspect_result_ MMF2_ORD(517)
 		DWORD GetLength() EXDEF;
 
-	virtual _Success_(return == 0) _Must_inspect_result_ _NODISCARD MMF2_ORD(561)
+	_NODISCARD virtual _Success_(return == 0) _Must_inspect_result_ MMF2_ORD(561)
 		long GetPosition() EXDEF;
 	virtual MMF2_ORD(716)
 		long Seek(long pos, int method) EXDEF;
