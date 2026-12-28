@@ -260,6 +260,7 @@ public:
 	const TCHAR* NetScan_ServerIP();
 	const TCHAR* NetScan_ServerVersion();
 	const TCHAR* NetScan_ServerWelcomeMessage();
+	int Self_Ping();
 
 	// End of app notifier
 	static void EndOfApp(CRunAppMultiPlat* app, bool isSubApp);

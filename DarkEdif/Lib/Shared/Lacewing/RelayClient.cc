@@ -23,6 +23,7 @@ namespace lacewing
 		lacewing::client			socket;
 		lacewing::udp 				udp;
 		lacewing::timer				udphellotimer;
+		lacewing::timer				pingtimer;
 
 		relayclient::handler_connect				handler_connect;
 		relayclient::handler_connectiondenied		handler_connectiondenied;
@@ -54,6 +55,11 @@ namespace lacewing
 
 		static void udphellotick(lacewing::timer timer);
 		void		udphellotick();
+
+		static void pingtick(lacewing::timer timer);
+		void		pingtick();
+
+		static lw_i32 elapsedms(std::chrono::steady_clock::time_point since);
 
 		// LAN search for servers broadcast reply timeout
 		static void netscantimeout(lacewing::timer timer);
@@ -112,6 +118,14 @@ namespace lacewing
 		// If connected is false, when the UDP Hello times out and disconnects the client
 		std::chrono::system_clock::time_point udpexpire;
 
+		std::chrono::steady_clock::time_point udphellosent;
+		lw_ui32 udphellocount = 0;
+
+		static constexpr long pingIntervalMS = 2000;
+		std::chrono::steady_clock::time_point pingsent;
+		lw_i32 pingms = -1;
+		bool pingpending = false, pingsupported = false;
+
 		std::vector<std::shared_ptr<relayclient::channel>> channels;
 
 		void disconnect_mark_all_as_readonly();
@@ -125,6 +139,9 @@ namespace lacewing
 
 			udphellotimer->on_tick(nullptr);
 			lacewing::timer_delete(udphellotimer);
+
+			pingtimer->on_tick(nullptr);
+			lacewing::timer_delete(pingtimer);
 
 			// Lacewing client delete
 			if (socket)
@@ -153,6 +170,10 @@ namespace lacewing
 		id = 0xffff;
 		connected = false;
 		name.clear();
+
+		pingms = -1;
+		pingpending = false;
+		pingsupported = false;
 
 		udp->unhost();
 		lacewing::address_delete(udplocaladdress);
@@ -273,6 +294,7 @@ namespace lacewing
 		assert(internal.socket == socket);
 
 		internal.udphellotimer->stop();
+		internal.pingtimer->stop();
 
 		internal.connected = false;
 
@@ -511,6 +533,8 @@ namespace lacewing
 
 		if (internal.udphellotimer)
 			internal.udphellotimer->stop();
+		if (internal.pingtimer)
+			internal.pingtimer->stop();
 
 		// Killing a client connection gracefully while still in the connecting phase is a bad idea,
 		// as sockets by default have a connect timeout of ~21 seconds on Windows, sending 4 TCP SYNs,
@@ -539,6 +563,20 @@ namespace lacewing
 		relayclientinternal &internal = *((relayclientinternal *)internaltag);
 		// RelayClient takes a bit longer than raw socket to make a connection, so we check both.
 		return (!connected()) && (internal.socket->connected() || internal.socket->connecting());
+	}
+
+	lw_i32 relayclient::ping() const
+	{
+		lacewing::readlock rl = this->lock.createReadLock();
+		relayclientinternal &internal = *((relayclientinternal *)internaltag);
+
+		if (!internal.connected)
+			return -1;
+
+		if (internal.pingpending && internal.pingsupported)
+			return std::max<lw_i32>(internal.pingms, relayclientinternal::elapsedms(internal.pingsent));
+
+		return internal.pingms;
 	}
 
 	std::string relayclient::name() const
@@ -908,6 +946,7 @@ namespace lacewing
 
 					// Set up UDPHello timeout
 					udpexpire = std::chrono::system_clock::now() + std::chrono::seconds(5);
+					udphellocount = 0;
 
 					// Hole punch setup: use port and specify we want a certain IPvX level
 					// Using dual-stack IPv6 default when remote address is IPv4 causes "pointer is invalid" errors
@@ -1472,7 +1511,17 @@ namespace lacewing
 			lw_log_if_debug("UDPWelcome received for message address %p, now connected.", message);
 
 			udphellotimer->stop();
-			connected = true;
+			{
+				auto relayCliWriteLock = client.lock.createWriteLock();
+				connected = true;
+
+				if (udphellocount == 1)
+					pingms = elapsedms(udphellosent);
+
+				pingtimer->start(pingIntervalMS);
+				if (pingms == -1)
+					pingtick();
+			}
 
 			if (handler_connect)
 				handler_connect(client);
@@ -1482,6 +1531,17 @@ namespace lacewing
 		case 11: /* ping */
 		{
 			auto relayCliWriteLock = client.lock.createWriteLock();
+			if (variant == relay_ping_echo_variant)
+			{
+				if (!blasted && pingpending)
+				{
+					pingms = elapsedms(pingsent);
+					pingpending = false;
+					pingsupported = true;
+				}
+				break;
+			}
+
 			if (blasted)
 			{
 				// Hole punch connections send ping messages, as they can be received before or after connection
@@ -1565,6 +1625,7 @@ namespace lacewing
 	relayclientinternal::relayclientinternal(relayclient &_client, pump _eventpump) :
 		client(_client), socket(client_new(_eventpump)), udp(udp_new(_eventpump)),
 		udphellotimer(timer_new(_eventpump, "udphello")),
+		pingtimer(timer_new(_eventpump, "relayclient ping timer")),
 		message(true), messageMF(true)
 	{
 		socket->tag(this);
@@ -1612,6 +1673,9 @@ namespace lacewing
 		udphellotimer->tag(this);
 		udphellotimer->on_tick(udphellotick);
 
+		pingtimer->tag(this);
+		pingtimer->on_tick(pingtick);
+
 		clear();
 	}
 
@@ -1623,6 +1687,29 @@ namespace lacewing
 	void relayclientinternal::udphellotick(lacewing::timer timer)
 	{
 		((relayclientinternal *)timer->tag())->udphellotick();
+	}
+
+	void relayclientinternal::pingtick(lacewing::timer timer)
+	{
+		((relayclientinternal *)timer->tag())->pingtick();
+	}
+
+	void relayclientinternal::pingtick()
+	{
+		auto relayCliWriteLock = client.lock.createWriteLock();
+		if (!connected || pingpending)
+			return;
+
+		pingpending = true;
+		pingsent = std::chrono::steady_clock::now();
+
+		message.addheader(9, relay_ping_echo_variant);
+		message.send(socket);
+	}
+
+	lw_i32 relayclientinternal::elapsedms(std::chrono::steady_clock::time_point since)
+	{
+		return (lw_i32)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - since).count();
 	}
 
 	void relayclientinternal::netscantimeout(lacewing::timer timer)
@@ -1681,6 +1768,9 @@ namespace lacewing
 			socket->close();
 			return;
 		}
+
+		++udphellocount;
+		udphellosent = std::chrono::steady_clock::now();
 
 		message.addheader(7, 0, true, id); /* udphello */
 		message.send(udp, udplocaladdress, ifidx, udpremoteaddress);

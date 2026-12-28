@@ -318,6 +318,7 @@
 				[ 2, "Name" ],
 				[ 14, "ID" ],
 				[ 3, "Number of channels" ],
+				[ 64, "Ping to server (in milliseconds)" ],
 				"---",
 				[ 33, "Previous name (for on name changed)" ]
 			],
@@ -1471,6 +1472,10 @@
 			{
 				"Title": "NetScanServerWelcomeMessage$(",
 				"Returns": "Text"
+			},
+			{
+				"Title": "Self_Ping(",
+				"Returns": "Integer"
 			}
 		],
 		"Properties": [

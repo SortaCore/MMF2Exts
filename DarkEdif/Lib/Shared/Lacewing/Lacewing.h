@@ -725,7 +725,7 @@ typedef enum _lw_addr_tostring_flags
 
 	void * lw_malloc_or_exit (const size_t size);
 	void * lw_calloc_or_exit (const size_t count, const size_t size);
-	void * lw_realloc_or_exit (void * origptr, size_t newsize);
+	void * lw_realloc_or_exit (void * const origptr, const size_t newsize);
 	// Returns 1+ if success, -1 if not found, -2 if error; use 0 for default
 	lw_ui32 lwp_get_ifidx (struct sockaddr_storage* s);
 
@@ -1624,6 +1624,8 @@ lw_import void flashpolicy_delete (flashpolicy&);
 // UDP exceeding this size will be silently dropped.
 const static lw_ui16 relay_max_udp_payload = UINT16_MAX - 40 - 20;
 
+const static lw_ui8 relay_ping_echo_variant = 1;
+
 struct readlock;
 struct writelock;
 struct readwritelock
@@ -1800,6 +1802,7 @@ public:
 
 	bool connecting();
 	bool connected();
+	lw_i32 ping() const;
 
 	void disconnect();
 
