@@ -1624,6 +1624,8 @@ lw_import void flashpolicy_delete (flashpolicy&);
 // UDP exceeding this size will be silently dropped.
 const static lw_ui16 relay_max_udp_payload = UINT16_MAX - 40 - 20;
 
+const static lw_ui8 relay_ping_echo_variant = 1;
+
 struct readlock;
 struct writelock;
 struct readwritelock
@@ -1800,6 +1802,7 @@ public:
 
 	bool connecting();
 	bool connected();
+	lw_i32 ping() const;
 
 	void disconnect();
 

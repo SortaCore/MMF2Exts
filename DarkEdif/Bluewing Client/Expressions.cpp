@@ -847,3 +847,8 @@ const TCHAR* Extension::NetScan_ServerWelcomeMessage()
 
 	return Runtime.CopyString(DarkEdif::UTF8ToTString(threadData->AsC<NetScanReplyEvent>().welcomeMessage).c_str());
 }
+
+int Extension::Self_Ping()
+{
+	return Cli.ping();
+}

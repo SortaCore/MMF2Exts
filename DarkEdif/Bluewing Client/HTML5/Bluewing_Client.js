@@ -15,7 +15,7 @@
 /// <reference path="https://cdn.jsdelivr.net/gh/inexorabletash/text-encoding@master/lib/encoding.min.js" />
 /// <reference path="https://cdn.jsdelivr.net/gh/imaya/zlib.js@master/bin/zlib.min.js" />
 /* global console, darkEdif, Zlib, globalThis, alert, GraphemeSplitter, CRunExtension, FinalizationRegistry, CServices,
-	document, WebSocket, location, TextEncoder, TextDecoder, URL, Blob, XMLHttpRequest, clearTimeout, setTimeout */
+	document, WebSocket, location, TextEncoder, TextDecoder, URL, Blob, XMLHttpRequest, clearTimeout, setTimeout, performance */
 /* jslint esversion: 6, sub: true */
 
 // This is strict, but that can be assumed
@@ -2064,6 +2064,9 @@ function CRunBluewing_Client() {
 		this.CreateError("Running network scan is not available in HTML5 port.");
 		return "(not available in HTML5)";
 	};
+	this.Expression_Self_Ping = function () {
+		return this.globals.client.getPing();
+	};
 	// =============================
 	// Macros
 	// =============================
@@ -2543,6 +2546,7 @@ function CRunBluewing_Client() {
 	/* 61 */ this.Expression_NetScan_ServerIP,
 	/* 62 */ this.Expression_NetScan_ServerVersion,
 	/* 63 */ this.Expression_NetScan_ServerWelcomeMessage,
+	/* 64 */ this.Expression_Self_Ping,
 	];
 }
 //
@@ -3254,6 +3258,14 @@ function Bluewing_Client(blue) {
 	// <field name="pong" type="ArrayBuffer"> Response message to a Ping. </field>
 	this.pong = new Uint8Array([9 << 4]);
 
+	this.pingRequest = new Uint8Array([(9 << 4) | 1]);
+	this.pingIntervalMS = 2000;
+	this.pingMS = -1;
+	this.pingSentAt = 0;
+	this.pingPending = false;
+	this.pingSupported = false;
+	this.pingTimer = null;
+
 	// <field name="impl" type="ArrayBuffer"> Response message to a Implementation Request. </field>
 	const implStr = this.encoder.encode("Bluewing HTML5 b" + this.ext['ExtensionVersion']);
 	this.impl = new ArrayBuffer(implStr.length + 1);
@@ -3287,6 +3299,7 @@ function Bluewing_Client(blue) {
 			//	this.ext.LacewingCall_OnError(this, "Failed to connect to WebSocket server.");
 		}
 
+		this.$ResetPing();
 		this.isConnected = this.isConnectApproved = this.isConnecting = false;
 		this.isClosed = true;
 		this.me.name = "";
@@ -3312,6 +3325,7 @@ function Bluewing_Client(blue) {
 			const u8arr = new Uint8Array(2 + protoRev.length);
 			u8arr.set([0, 0], 0); // Request, Connect
 			u8arr.set(protoRev, 2); // Protocol version
+			this.pingSentAt = performance.now();
 			this.$SendRawTCP(u8arr.buffer);
 		}
 		// WebSocket closed. Normally handled by close packet exchanged both ways; but could be from protocol failure or timeout (evt.wasClean == false).
@@ -3454,6 +3468,8 @@ function Bluewing_Client(blue) {
 							// before WebSocket was
 							this.comm.send(this.impl);
 							this.isConnectApproved = true;
+							this.pingMS = Math.floor(performance.now() - this.pingSentAt);
+							this.$SchedulePing();
 
 							// There is no UDP, unless we're going to drag in WebRTC, or make a fake UDP like Socket.IO does.
 							// The fake UDP basically makes a no-queue message system, where if something is being queued already,
@@ -3795,6 +3811,10 @@ function Bluewing_Client(blue) {
 			}
 			// Ping
 			case 11: {
+				if (variant == 1) {
+					this.$OnPingReply();
+					return;
+				}
 				// respond with Pong
 				this.$SendRawTCPServerCmd(this.pong);
 				return;
@@ -3952,6 +3972,15 @@ function Bluewing_Client(blue) {
 	this.getChannel = function (channelID) {
 		return this.channelList.find(function (f) { return f.id == channelID; });
 	};
+	this.getPing = function () {
+		if (!this.isConnectApproved) {
+			return -1;
+		}
+		if (this.pingPending && this.pingSupported) {
+			return Math.max(this.pingMS, Math.floor(performance.now() - this.pingSentAt));
+		}
+		return this.pingMS;
+	};
 	this.SendMsg = function (subChannel, userMsg, variant) {
 		/// <summary> Sends a user-defined message via TCP to the server. </summary>
 		/// <param name="subChannel" type="Number"> The subchannel, 0-255. Uint8. </param>
@@ -4026,5 +4055,33 @@ function Bluewing_Client(blue) {
 		temp.set([temp[0] | 0x8], 0);
 		try { this.comm.send(msg); }
 		catch (e) { }
+	};
+	this.$SendPing = function () {
+		if (!this.isConnectApproved || this.pingPending) {
+			return;
+		}
+		this.pingPending = true;
+		this.pingSentAt = performance.now();
+		this.$SendRawTCPServerCmd(this.pingRequest);
+	};
+	this.$SchedulePing = function () {
+		const self = this;
+		this.pingTimer = setTimeout(function () { self.$SendPing(); }, this.pingIntervalMS);
+	};
+	this.$OnPingReply = function () {
+		if (!this.pingPending) {
+			return;
+		}
+		this.pingMS = Math.floor(performance.now() - this.pingSentAt);
+		this.pingPending = false;
+		this.pingSupported = true;
+		this.$SchedulePing();
+	};
+	this.$ResetPing = function () {
+		clearTimeout(this.pingTimer);
+		this.pingTimer = null;
+		this.pingMS = -1;
+		this.pingPending = false;
+		this.pingSupported = false;
 	};
 }

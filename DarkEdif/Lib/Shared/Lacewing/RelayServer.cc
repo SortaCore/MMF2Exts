@@ -2211,7 +2211,7 @@ bool relayserverinternal::client_messagehandler(std::shared_ptr<relayserver::cli
 
 	if (blasted)
 		client->lastudpmessagetime = ::std::chrono::steady_clock::now();
-	else
+	else if (messagetypeid != 9 || variant != relay_ping_echo_variant)
 		client->lasttcpmessagetime = ::std::chrono::steady_clock::now();
 
 	// Psuedo-UDP -> UDP
@@ -2753,7 +2753,23 @@ bool relayserverinternal::client_messagehandler(std::shared_ptr<relayserver::cli
 			break;
 
 		case 9: /* ping reply */
-			// We don't reply to ping messages
+			if (variant == relay_ping_echo_variant)
+			{
+				if (blasted || !client->connectRequestApproved)
+					break;
+
+				builder.addheader(11, relay_ping_echo_variant);
+
+				cliReadLock.lw_unlock();
+				{
+					auto cliWriteLock = client->lock.createWriteLock();
+					if (!client->_readonly)
+						builder.send(client->socket);
+				}
+
+				break;
+			}
+
 			if (!blasted)
 				client->pongedOnTCP = true;
 			break;
