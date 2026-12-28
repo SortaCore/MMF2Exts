@@ -373,17 +373,21 @@ void lw_udp_host_filter (lw_udp ctx, lw_filter filter)
 			ctx->on_error(ctx, error);
 		// Non-fatal, we don't need ICMP
 	}
-	lw_filter ipv4filt = lw_filter_clone(filter);
-	lw_filter_set_ipv6(ipv4filt, lw_false);
-	if ((ctx->icmpsocket = lwp_create_server_socket
-		(ipv4filt, SOCK_RAW, IPPROTO_ICMP, NULL, error)) == -1)
+	// Skip ICMPv4 for a single IPv6 remote.
+	if (!lw_filter_remote(filter) || !lw_addr_ipv6(lw_filter_remote(filter)))
 	{
-		lw_error_addf(error, "Creating ICMPv4 socket");
-		if (ctx->on_error)
-			ctx->on_error(ctx, error);
-		// Non-fatal, we don't need ICMP
+		lw_filter ipv4filt = lw_filter_clone(filter);
+		lw_filter_set_ipv6(ipv4filt, lw_false);
+		if ((ctx->icmpsocket = lwp_create_server_socket
+			(ipv4filt, SOCK_RAW, IPPROTO_ICMP, NULL, error)) == -1)
+		{
+			lw_error_addf(error, "Creating ICMPv4 socket");
+			if (ctx->on_error)
+				ctx->on_error(ctx, error);
+			// Non-fatal, we don't need ICMP
+		}
+		lw_filter_delete(ipv4filt);
 	}
-	lw_filter_delete(ipv4filt);
 
 	lw_error_delete (error);
 
